@@ -60,7 +60,7 @@ no_open_drain = []
 output_capable_pins = "complement(input_only_pins)"
 
 [construction]
-# 具名构造表：值 = rr-hal 后端构造函数名（base/runtime/rr-hal/src/backend.rs
+# 具名构造表：值 = rr-hal 后端构造函数名（base/runtime/platform/rr-hal/src/backend.rs
 # 在案符号，host 侧"平台侧构造路径"的真值点）。取自 profiles/default.toml
 # [pins] 现役五绑定（R22 定案档 / 接线 3 / BOM #5 / 批N3 件六接线 4），
 # 非凭记忆编造。

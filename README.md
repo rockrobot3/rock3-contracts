@@ -1,6 +1,6 @@
 # contracts —— 字节级共享契约（[SC] 唯一事实源）
 
-Rust 基座（`base/runtime/rr-ipc`）与 Python brain（`rr3-brain`）对同一份文件做编解码；brain 侧
+Rust 基座（`base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-brain`）对同一份文件做编解码；brain 侧
 何时接入属实况，见 [docs/status.md](../docs/status.md)。
 任何一侧改格式，必须先改这里，且只增不改。
 
@@ -89,7 +89,7 @@ Rust 基座（`base/runtime/rr-ipc`）与 Python brain（`rr3-brain`）对同一
 2. 破坏性变更必须升 `envelope.schema.json` 顶层的 **`x-schema-version`** major（该键是 2026-09-29
    追加的元数据键，当前值 1，由 `cargo test -p rr-ipc --test envelope_meta` 与 Rust
    `RR3_CONTRACT_SCHEMA_VERSION` 逐值钉住），并在 `topics.toml` 登记受影响主题。
-   `topics.toml` 与 `base/runtime/rr-registry/src/module.schema.toml` 各自另有同名整型键
+   `topics.toml` 与 `base/runtime/services/rr-registry/src/module.schema.toml` 各自另有同名整型键
    `schema_version`（当前同为 1），三者不要混写
 3. 消息头扩展**只允许写 reserved 区**并经 `flags` 标记启用（保持与 A-IPC 标准逐字节兼容）；
    **2026-10-30 已启用第一笔扩展**：reserved 前 4 字节（offset 44..48）= `payload_crc32`

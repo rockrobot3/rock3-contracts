@@ -5,7 +5,7 @@
 | `event-header-128.hex` | 一条真实 EVENT 消息头的 hex 编码，256 个 hex 字符 = 128 字节，以单个 LF 结尾（读入方须 `.trim()` 再解码） |
 | `tts-pcm-frames.json` | MC-1 跨语言一致性基准：一段 s16le/16k/mono PCM（1600 字节 = 20ms×2 + 10ms 尾块，字节模式 `i%251` 确定性可重算）与其按 `topics.toml#rr3-brain/audio/tts_pcm` 分帧后的帧列（seq 从水位 0 起 1/2/3，ms 20/20/10），JSON（UTF-8，单个 LF 结尾） |
 
-作用：IPC-T-001 的**同机**基准。消费方是 `base/runtime/rr-ipc/src/protocol/header.rs`
+作用：IPC-T-001 的**同机**基准。消费方是 `base/runtime/protocols/rr-ipc/src/protocol/header.rs`
 的 `header_matches_golden_vector` 测试——把 hex 解码后与 Rust 常量逐字节比对，并要求
 decode→encode 往返无损；`tests/envelope_meta.rs` 另断言其解码字节数等于
 `envelope.schema.json` 的 `x-byte-size`（128）与 Rust `RR3_IPC_HDR_SIZE` 三处一致。
