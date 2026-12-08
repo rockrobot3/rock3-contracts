@@ -10,7 +10,7 @@
   （ADR-0006 §2「语义字段置于 payload 内」的落点）
 
 本目录今天有没有真实 schema 属实况，唯一落点
-[`../../docs/status.md`](../../docs/status.md)，本文件不记进度。
+[`../../../docs/status.md`](../../../docs/status.md)，本文件不记进度。
 
 模板：
 

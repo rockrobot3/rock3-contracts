@@ -18,11 +18,11 @@ ADR-0016 把 brain 迁到 Rust 后 Python 腿退役，现由
 （seq/ms 同拍断言）——向量保留为**冻结基准**，不再有第二腿。生成即冻结：
 重算验证按上述字节模式与 640B 切分规则。
 
-**效力边界**（与 [`../README.md`](../README.md) 一致）：它只钉住"本机 Rust 编解码与契约
+**效力边界**（与 [`../../README.md`](../../README.md) 一致）：它只钉住"本机 Rust 编解码与契约
 字节逐位一致"。跨架构等值（x86 与 aarch64 布局一致，即 IPC-T-003）由**契约外**的对拍脚本
 `tools/ci/platform/ipct003.sh` 承载（多路对拍含本 golden 为第三方）——2026-10-11 CI ipct003 job
 `--strict` 四路全绿回执在案，IPC-T-003 已移入 `envelope.schema.json` 的
-`x-rock3-v0.0.1-coverage`；实况见 [`../../docs/status.md`](../../docs/status.md)。
+`x-rock3-v0.0.1-coverage`；实况见 [`../../../docs/status.md`](../../../docs/status.md)。
 
 演进规则：magic 与 golden 向量**不适用"只增不改"**的冻结约束，属评审裁定的许可项；
-改动须与 `envelope.schema.json` 一起升 major（见 ../README.md 演进规则）。
+改动须与 `envelope.schema.json` 一起升 major（见 ../../README.md 演进规则）。

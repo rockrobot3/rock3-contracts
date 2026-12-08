@@ -1,0 +1,7 @@
+# 契约兼容窗口（ADR-0034 裁定 1）
+# 只声明"哪一代线格式还能互读"，不复制任何偏移/枚举真值。
+schema = 1
+version = "1.0.0"        # 与 VERSION 同源，契约仓门禁逐字对账
+wire = 1                 # wire/envelope.schema.json 的线格式代次
+readable_wire = [1]      # rrd 与模块可读的线格式窗口；缩窗 = 破坏性变更
+incompatible = []        # 已声明的不兼容点；新增一条须同时升 major

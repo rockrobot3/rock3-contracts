@@ -35,17 +35,35 @@ for path in sorted(root.rglob("*.json")):
         bad.append(f"{path.relative_to(root)}: {exc}")
 required = (
     "README.md",
-    "devices.toml",
-    "roles.toml",
-    "slots.toml",
-    "topics.toml",
-    "face-expressions.toml",
-    "envelope.schema.json",
+    "VERSION",
+    "compat.toml",
+    "capability/devices.toml",
+    "capability/roles.toml",
+    "capability/slots.toml",
+    "capability/face-expressions.toml",
+    "messaging/topics.toml",
+    "wire/envelope.schema.json",
+    "wire/golden/event-header-128.hex",
+    "platform/README.md",
+    "compat/README.md",
 )
 for rel in required:
     path = root / rel
     if not path.is_file() or path.stat().st_size == 0:
         bad.append(f"缺少或为空: {rel}")
+
+# VERSION 与 compat.toml 的 version 必须逐字一致（一份版本两个入口会漂）
+try:
+    compat = tomllib.loads((root / "compat.toml").read_text(encoding="utf-8"))
+    version = (root / "VERSION").read_text(encoding="utf-8").strip()
+    if compat.get("version") != version:
+        bad.append(
+            f"compat.toml version={compat.get('version')!r} 与 VERSION={version!r} 不一致"
+        )
+    if compat.get("wire") not in compat.get("readable_wire", []):
+        bad.append("compat.toml 的 wire 必须在 readable_wire 窗口内")
+except Exception as exc:  # noqa: BLE001 —— 缺件已在上面点名
+    bad.append(f"compat.toml/VERSION 对账失败: {exc}")
 if bad:
     print("\n".join(f"  {item}" for item in bad))
     sys.exit(1)
