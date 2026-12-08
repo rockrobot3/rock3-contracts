@@ -1,7 +1,7 @@
 # contracts —— 字节级共享契约（[SC] 唯一事实源）
 
 Rust 基座（`base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-brain`）对同一份文件做编解码；brain 侧
-何时接入属实况，见 [docs/status.md](../docs/status.md)。
+何时接入属实况，见 [docs/status.md](../docs/docs-rock/status.md)。
 任何一侧改格式，必须先改这里，且只增不改。
 
 ## 目录布局（ADR-0034 裁定 1）
@@ -24,7 +24,7 @@ Rust 基座（`base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-brain`�
 |---|---|---|
 | `wire/envelope.schema.json` | A-IPC 128B 消息头逐字节偏移表 + payload 类型/flags/错误码枚举；探针副本 = `tools/pi-periph-probe/envelope_gen.py`（tools/rr3-codegen 生成，重跑 diff 为空 = 门 ⑨-d） | L1 |
 | `wire/golden/event-header-128.hex` | 一条真实头的 hex 向量（IPC-T-001 的**同机**基准；跨架构等值另见下） | L1 |
-| `messaging/topics.toml` | 主题所有权注册表：`[[owner]]` + `[[topic]]` 两组表（校验入口共三处——`rr3-mkmod` 生成自检、`rr-registry` 契约测试、rrd 在册表判定 `RrdRegistry::rr3_reg_pub_check`；职责与顺序见 [docs/architecture/architecture.md §6.3](../docs/architecture/architecture.md)，第三个入口的线上接线进度属实况，见 [docs/status.md](../docs/status.md)） | L2 |
+| `messaging/topics.toml` | 主题所有权注册表：`[[owner]]` + `[[topic]]` 两组表（校验入口共三处——`rr3-mkmod` 生成自检、`rr-registry` 契约测试、rrd 在册表判定 `RrdRegistry::rr3_reg_pub_check`；职责与顺序见 [docs/architecture/architecture.md §6.3](../docs/docs-rock/architecture/architecture.md)，第三个入口的线上接线进度属实况，见 [docs/status.md](../docs/docs-rock/status.md)） | L2 |
 | `capability/slots.toml` | 能力格坐标系总表：`[[slot]]`（name/layer/note），三层 base/body/cognition（查册门真值见下"slots.toml 裁定"） | L2 |
 | `capability/roles.toml` | 角色词表（增补轮六 §4.1 新建）：`[[role]]`（name/slot/kind/iface/requires/derives/direction/droppable/input_only_ok/per_instance/note）——profiles `[pins]` 的 role 外键、rrd 派生器（derives）与门 a 六表对账的真值源；slot 外键必须命中 `slots.toml`，iface 外键必须命中 `RR3_ASSEMBLE_HANDLE_TRAITS`（两者由 ⑨-a 报告模式执法——2026-10-18 批N2 件六建步：红账三段对低水位基线 `tools/ci/baseline/gate-a-baseline.txt`，转红随基-39 全刀落完） | L2 |
 | `capability/devices.toml` | 器件型号词表（增补轮六 §4.1b 新立，sense S-13）：`[[device]]`（model/bus/addrs/baud_ok/id_reg/peak_ma/mate）——门 o 在册对账、门 i 前件、§12.1 器件级在位探测（id_reg，缺省时探测面只许报 reachable/absent）与校验⑨ 电流互校的真值源；装载期不认型号（D10a），评审期与出厂自检必须认 | L2 |
@@ -36,7 +36,7 @@ Rust 基座（`base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-brain`�
 > 跨架构（x86 与 aarch64 布局一致，即 IPC-T-003）的等值证明由**契约外**的对拍脚本
 > `tools/ci/platform/ipct003.sh` 承载（宿主 / linux-arm64 容器 / xtensa 编译期 const / 本 golden 多路
 > 对拍）——2026-10-11 CI ipct003 job `--strict` 四路全绿回执在案，IPC-T-003 已移入
-> `envelope.schema.json` 的 `x-rock3-v0.0.1-coverage`；实况见 [docs/status.md](../docs/status.md)。
+> `envelope.schema.json` 的 `x-rock3-v0.0.1-coverage`；实况见 [docs/status.md](../docs/docs-rock/status.md)。
 
 > **`envelope.schema.json` 是"给人读、给测试对照"的数据契约，不是喂校验器的 schema**：它该读、
 > 该对照，但**不该**喂给 JSON Schema 校验器——文件里的 `"$schema": ".../draft/2020-12/schema"` 键
@@ -44,11 +44,11 @@ Rust 基座（`base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-brain`�
 > Schema 语义解释会得出错误结论。（`events/*.schema.json` 落定时则相反：那才是给校验器用的负载
 > schema。）契约的执行入口分两层说：envelope 字节级由 `cargo test -p rr-ipc`（偏移/枚举对齐
 > 与 `tests/envelope_meta.rs` 的元数据守护，读 JSON 而非 Rust 自比；守护条数的唯一登记处是
-> [docs/process/conventions.md](../docs/process/conventions.md) §2，本文件不复述数字）与
+> [docs/process/conventions.md](../docs/docs-rock/process/conventions.md) §2，本文件不复述数字）与
 > `bash tools/ci/check.sh`（manifest、主题前缀与注册表形状）兜住；主题前缀归属则在生成/契约
 > 两路自检之外有第三处入口——rrd 在册表 `RrdRegistry::rr3_reg_pub_check`（判定逻辑已交付，
-> 是否接到线上连接路径以 [docs/status.md](../docs/status.md) 为准；三入口职责见
-> [docs/architecture/architecture.md](../docs/architecture/architecture.md) §6.3）。
+> 是否接到线上连接路径以 [docs/status.md](../docs/docs-rock/status.md) 为准；三入口职责见
+> [docs/architecture/architecture.md](../docs/docs-rock/architecture/architecture.md) §6.3）。
 
 ## topics.toml 裁定
 
@@ -74,7 +74,7 @@ Rust 基座（`base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-brain`�
    `kind` 分布，以及全部 `(name, owner, kind)` 三元组逐条在册。计数做成硬 pin 是
    **刻意的，不是禁止 append**：新增主题合法，但必须是一次有意识的编辑——同一次改动里同时更新
    `contracts/topics.toml`、该测试的期望值，以及任何把这些数字当事实抄进正文的文档
-   （用例条数的唯一登记处是 [docs/process/conventions.md](../docs/process/conventions.md) §2）。
+   （用例条数的唯一登记处是 [docs/process/conventions.md](../docs/docs-rock/process/conventions.md) §2）。
    删主题、改 kind、改 owner 数都会红。
 
 ## slots.toml 裁定（ADR-0012）
@@ -108,14 +108,14 @@ Rust 基座（`base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-brain`�
 3. 消息头扩展**只允许写 reserved 区**并经 `flags` 标记启用（保持与 A-IPC 标准逐字节兼容）；
    **2026-10-30 已启用第一笔扩展**：reserved 前 4 字节（offset 44..48）= `payload_crc32`
    （载荷 CRC32），余 80 字节（48..128）仍须全零。该扩展为硬切换（旧端按 reserved 非零拒帧），
-   决策与实施点见 [ADR-0006](../docs/process/adr/ADR-0006-采用AiryIPC线格式与rr-ipc分层.md) 决策 1 追加项
+   决策与实施点见 [ADR-0006](../docs/docs-rock/process/adr/ADR-0006-采用AiryIPC线格式与rr-ipc分层.md) 决策 1 追加项
 4. 门禁检查以 `bash tools/ci/check.sh` 为**唯一入口**（本地与 CI 同一命令，命名沿用方案 D7 的"三检查"；
    远程在 atomgit，平台自动触发待确认，见方案 §7 遗留项）：
    ① workspace 编译（`--all-targets`，含测试目标）/ ①b workspace 全量测试 /
    ② manifest schema 校验 + 注册表形状 pin / ②b mkmod 输出即契约用例 / ③ 主题前缀归属 /
    ④ 仓内所有独立 Rust 工程编译 / ⑤ 文档门（已跟踪 md 不得为空、相对链接不得断）/
    ⑥ 独立工程测试接线 / ⑦ §13 静态断言四件 / ⑧ 件级判据三门（对拍计数·依赖闭包·注入面校验）
-   （步序、命令与每步条数的权威表见 [docs/process/conventions.md](../docs/process/conventions.md) §2，
+   （步序、命令与每步条数的权威表见 [docs/process/conventions.md](../docs/docs-rock/process/conventions.md) §2，
    本文件不抄数字）
 
 ### 演进登记（逐条留痕）
@@ -141,7 +141,7 @@ Rust 基座（`base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-brain`�
   `rr3_vad_event_body` 为事实源：同主题承载 onset/offset 两种边沿，`rms_peak` 仅 onset 携带
   （用 `allOf`+`if/then` 表达），`seq` 是 vad 事件流自己的计数、与 `rr3-sense/audio/pcm` 的
   stream seq 各自独立。`rr3-sense/audio/pcm` 的 STREAM 负载 schema 未落（pcm_b64 编码的
-  冻结时机属 M5 shm 迁移裁定，ADR-0007），登记为已知空缺，见 [docs/status.md](../docs/status.md)。
+  冻结时机属 M5 shm 迁移裁定，ADR-0007），登记为已知空缺，见 [docs/status.md](../docs/docs-rock/status.md)。
 - **2026-09-30 · trace_id 语义登记（rock3 对 128B 头 `trace_id` 字段的用法细化，非契约变更）**：
   128B 头的 `trace_id`（offset 8，uint64）在 rock3 v0.0.1 的线上语义为——
   **0 = 非代理**（普通发布 / 直发帧的缺省值）；**`rr3.call` 代理请求的 trace_id = 调用方 task**
@@ -195,7 +195,7 @@ Rust 基座（`base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-brain`�
 - **2026-10-05 · 0.0.5 Q3 裁定落档（pcm STREAM schema 维持已知空缺，零契约改动）**：
   `rr3-sense/audio/pcm` 的 STREAM 负载 schema **维持空缺不冻结**，并把 2026-09-30
   条目"冻结时机属 M5 shm 迁移裁定"的原表述升级为——**schema 冻结与 rrd shm 接线
-  绑定同一份后续 ADR**。裁定依据：[ADR-0008](../docs/process/adr/ADR-0008-传输层trait定型与uds实现.md)
+  绑定同一份后续 ADR**。裁定依据：[ADR-0008](../docs/docs-rock/process/adr/ADR-0008-传输层trait定型与uds实现.md)
   裁定 4"不写半成品"——pcm_b64 JSON 是 UDS 承载期的编码，shm 零拷贝接线后大概率改
   环形直读，给注定换承载的形状写冻结件即半成品（冻结一次、返工一次不如一次冻结到位）。
   本条只登记裁定口径，不新增、不修改任何契约文件；接线的实施（conn.rs / sense / brain
@@ -224,7 +224,7 @@ Rust 基座（`base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-brain`�
   espidf-sentinel 是 crate 名非总线身份，不变）。同批更新 rr-registry 形状 pin（29 条三元组、
   owner 8、kind 12-10-3-4）。topics.toml 只增不改维持。
 - **2026-10-12 · 0.0.5 第 IV 轮 MCP-0 契约级评审（MC-0 合并件：MCP-1 + MCP-2 作废登记 + MCP-3，承
-  [0.0.5 方案 §19 MC-0 / §18.4 防重规则①](../docs/process/dev/0.0.5/0.0.5版本洛克三号对齐与裁定方案.md)）**：
+  [0.0.5 方案 §19 MC-0 / §18.4 防重规则①](../docs/docs-rock/process/dev/0.0.5/0.0.5版本洛克三号对齐与裁定方案.md)）**：
   ① **MCP-1**：`topics.toml` 29→**30** 条（append `rr3-brain/audio/tts_pcm` stream L2——brain 侧
   TTS PCM 下行流，F-4 真人声通路的契约半边；载荷体**逐字段复用** `rr3-sense/audio/pcm` 已定形状
   `{seq, format, rate, channels, ms, pcm_b64}`（`rr3-sense` composite.rs `rr3_pcm_event_body`
@@ -285,5 +285,5 @@ Rust 基座（`base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-brain`�
   的宽度与对齐。**v0.0.1 只冻结 128B 头与 5 个 payload 类型枚举值，payload 视为不透明
   JSON 字节**；前缀编码留 M2 决策（届时同步影响 IPC-T-004 的 golden 向量）。
   Rust 侧实现按 **2 字节小端**取值（`rr-ipc` 的 `RR3_BODY_TYPE_PREFIX_LEN`，可照抄的字面量见
-  [docs/reference/rrd-rpc.md](../docs/reference/rrd-rpc.md) §1），**契约本体尚未把这一宽度写进
+  [docs/reference/rrd-rpc.md](../docs/docs-rock/reference/rrd-rpc.md) §1），**契约本体尚未把这一宽度写进
   `envelope.schema.json` 的冻结范围**——把它升进契约是一次契约变更（走 review），不是实现细节。
