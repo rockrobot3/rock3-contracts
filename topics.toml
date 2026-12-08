@@ -43,7 +43,7 @@ role = "base 守护进程：注册、健康、系统广播"
 
 [[owner]]
 name = "rr3-sentinel"
-path = "tools/espidf-sentinel"
+path = "tools/firmware/espidf-sentinel"
 role = "跨芯片哨兵：ESP32 固件经 rr3-bridge 进城（0.0.7 层③④；总线身份 rr3-sentinel，工程名 espidf-sentinel 不变）"
 
 # ---------- 主题 ----------

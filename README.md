@@ -66,7 +66,7 @@ Rust 基座（`base/runtime/rr-ipc`）与 Python brain（`rr3-brain`）对同一
 ## slots.toml 裁定（ADR-0012）
 
 1. 能力格（slot）= 固定命名的能力位，只描述"这里需要/可以有什么"，不描述"谁来填"（谁填登记在
-   [`profiles/`](../profiles/default.toml) 装配单，纯数据）。总表与 topics.toml 同级同纪律：**只增不改**，
+   [`profiles/`](../profiles/reference/default.toml) 装配单，纯数据）。总表与 topics.toml 同级同纪律：**只增不改**，
    破坏性变更升 `schema_version`；**不留空格**——进表的都是有明确供给方或需求的格。
 2. 分三层：**base**（`bus.publish`/`bus.subscribe`/`bus.rpc`/`net.online`/`power.battery`/
    `power.rail`/`power.budget`，即 `module.schema.toml` `[rules] base_capabilities` 的表内化，
@@ -205,7 +205,7 @@ Rust 基座（`base/runtime/rr-ipc`）与 Python brain（`rr3-brain`）对同一
   `topics.toml` 28→**29** 条（append `rr3-sentinel/diag/probe` request L2——跨芯片哨兵的
   探针点名主题：rr-registry F2 门要求 `[rpc].exposes` 主题在册，e2e round-trip 判据即
   sim_peer 点名、哨兵 `result.echo` 原样回带）。同批新增 owner `rr3-sentinel`
-  （path `tools/espidf-sentinel`）——哨兵**总线身份**同批由 `rr3-espidf-sentinel` 改名合规
+  （path `tools/firmware/espidf-sentinel`）——哨兵**总线身份**同批由 `rr3-espidf-sentinel` 改名合规
   （词干纯小写是 `^rr3-[a-z]+$` 硬规则，module.schema.toml `module_name` 门；工程名/目录名
   espidf-sentinel 是 crate 名非总线身份，不变）。同批更新 rr-registry 形状 pin（29 条三元组、
   owner 8、kind 12-10-3-4）。topics.toml 只增不改维持。
