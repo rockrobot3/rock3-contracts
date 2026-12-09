@@ -1,5 +1,5 @@
 # RockRobot3 能力格坐标系（[SC] 契约层，单一事实源）
-# 消费方：base/runtime/services/rr-registry（查册门，CI 全集层与 rrd 装配链共用）、tools/mkmod（生成自检）、docs
+# 消费方：rock3-base/runtime/services/rr-registry（查册门，CI 全集层与 rrd 装配链共用）、rock3-tools/mkmod（生成自检）、docs
 # 约束：slot 名唯一；layer 只取 base | body | cognition；不留空格（进表即有真实供给方或需求方）
 # 基础层 = base_capabilities（module.schema.toml [rules]）的表内化，格名随原能力名（两段式），
 #   查册门把两者钉死等价——第二份白名单不存在
@@ -43,7 +43,7 @@ name = "bus.rpc"
 layer = "base"
 status = "normal"
 tier_scope = ["host", "rtos"]
-note = "rr3.call 同步调用（rrd 代理，trace_id 语义见 contracts/README.md）"
+note = "rr3.call 同步调用（rrd 代理，trace_id 语义见 rock3-contracts/README.md）"
 
 [[slot]]
 name = "net.online"

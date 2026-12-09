@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "rr3-brain/intent/result",
   "schema_version": 1,
-  "description": "brain 对话轮完成事件（0.0.3 T3 随意图规则面落地；主题 2026-10-03 已在册）。每轮对话判停后发布一条：对话记录四字段恒在，actions 是本轮抽出的结构化动作清单（空数组 = 纯对话轮，无动作）。执行器按 Q1 裁定广播认领：actions 元素的 topic 必须在执行模块自己的 exposes 内才被执行（不越权）。生产者 modules/rr3-brain/rr3_brain/__main__.py 的 rr3_finish_turn 与 rr3_brain/intent.py 的 rr3_extract_actions 是形状唯一事实源。",
+  "description": "brain 对话轮完成事件（0.0.3 T3 随意图规则面落地；主题 2026-10-03 已在册）。每轮对话判停后发布一条：对话记录四字段恒在，actions 是本轮抽出的结构化动作清单（空数组 = 纯对话轮，无动作）。执行器按 Q1 裁定广播认领：actions 元素的 topic 必须在执行模块自己的 exposes 内才被执行（不越权）。生产者 rock3-modules/rr3-brain/rr3_brain/__main__.py 的 rr3_finish_turn 与 rr3_brain/intent.py 的 rr3_extract_actions 是形状唯一事实源。",
   "type": "object",
   "required": ["trace", "user_text", "reply_text", "tts_ms", "actions"],
   "properties": {

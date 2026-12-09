@@ -1,5 +1,5 @@
 # RockRobot3 角色词表（[SC] 契约层，增补轮六 §4.1 新建；单一事实源）
-# 消费方：profiles/*.toml [pins] 的 role 外键、rr-registry 查册门（装载期校验①）、
+# 消费方：rock3-profiles/*.toml [pins] 的 role 外键、rr-registry 查册门（装载期校验①）、
 #   rrd [pins] 派生器（derives 键 → RR3_HAL_BINDINGS 注入文本）、面板配置项生成（批N4）、
 #   门禁六表对账（门 a，§8 待建——建即全红，现状六表从未对齐过）。
 # 纪律（§4.1）：角色 ↔ 格 ↔ trait ↔ 描述符键的一致性由门禁判等（门 a 按六表判：
@@ -93,7 +93,7 @@ per_instance = false
 note = "INA219 电池计（I2C 读数面）；droppable=false——测量面必须活着才知欠压。addr 写 0x 前缀十六进制（七位从地址域）。批N2 起它兼任域测点（domains[].current_sense/sense 一律写本角色 pin_id，校验⑥-d）"
 
 # —— 批N2 件六（基-39 N2 那一刀，decisions.md §2 施工图§6-④ 配套(b)）：域测点两角色进场。
-#    covered normal 格 4→5（power.rail 进账），门 a 红账 23＝tools/ci/baseline/gate-a-baseline.txt 基线初值。
+#    covered normal 格 4→5（power.rail 进账），门 a 红账 23＝rock3-tools/ci/baseline/gate-a-baseline.txt 基线初值。
 #    iface 取 Rr3Power 设备类面（在册七名）：域级 Rr3Rail 由 rr3-power 组合件经
 #    RailMonitor/RailJudge 承载（批N2 件五），不经 [pins] 句柄——本件不做 trait 扩面。
 #    归批N3 的两笔如实注记：power.switch 不落本表（derives 需新派生键——gpio_relay_line/
@@ -143,7 +143,7 @@ droppable = true
 input_only_ok = false
 per_instance = false
 group = "ui.face.phys"
-note = "SPI 显示器件（链④真件档 MAX7219 点阵类）；host 侧 controller 词形 spidev<N> 派生总线号、channel 派生片选号，合成 spi_device=/dev/spidev<N>.<M>（与旧 [hardware] 直给值逐字节对齐，profiles/distro.toml 迁移批N3 件六）。物理走线（DIN/CS/CLK）由总线自身钉死，不占 physical 维"
+note = "SPI 显示器件（链④真件档 MAX7219 点阵类）；host 侧 controller 词形 spidev<N> 派生总线号、channel 派生片选号，合成 spi_device=/dev/spidev<N>.<M>（与旧 [hardware] 直给值逐字节对齐，rock3-profiles/distro.toml 迁移批N3 件六）。物理走线（DIN/CS/CLK）由总线自身钉死，不占 physical 维"
 
 # —— W5-3（Pi 显示面 OLED 换装）：同格 ui.face 的第二条物理路径。SSD1306 128x64
 #    单色屏走 I2C1（GPIO2/3，7-bit 从地址 0x3C，2026-11-22 真机 ACK 实测），与
@@ -151,7 +151,7 @@ note = "SPI 显示器件（链④真件档 MAX7219 点阵类）；host 侧 contr
 #    rr-hal 选择面当场点名并取 OLED 档）。derives 两键：i2c_bus 与
 #    power.battery.meter 共用同一词形派生机制（i2c<N> → 总线号；同总线同值，
 #    多实例共键判据天然成立），oled_addr 由 addr 派生（7-bit 地址域与 INA219
-#    同一个裁决函数）。requires 带 device：型号词外键 → contracts/devices.toml
+#    同一个裁决函数）。requires 带 device：型号词外键 → rock3-contracts/devices.toml
 #    （SSD1306 已在册，addrs 0x3C/0x3D）——把"屏幕型号"从注释搬进机器判据。
 [[role]]
 name = "ui.face.i2c"
@@ -229,7 +229,7 @@ note = "语音活动判别面：不独立绑设备（输入流与 audio.capture 
 
 # —— 批N3 件八（基-39 N3 那一刀 + 器件角色进场，decisions.md §2 行 2）：I2C 读数
 #    器件三角色进场。requires 首次引用 device 键（[pins] 字段词表批N3 件八起十一键）：
-#    device = 器件型号词（外键 → contracts/devices.toml，门 o 装载侧执法；校验③-c
+#    device = 器件型号词（外键 → rock3-contracts/devices.toml，门 o 装载侧执法；校验③-c
 #    精化判据——同 (bus, addr) 的多条 pin 须同 device 且型号在册——的字段）。
 #    derives 一律显式 []：三格共用既有读数源句柄（P-5：charger 与 battery.meter
 #    共用 INA219 同一读数面，env/imu 是 status=placeholder 格无句柄消费），不派生

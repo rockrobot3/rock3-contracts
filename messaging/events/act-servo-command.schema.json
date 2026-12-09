@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "rr3-act/servo/command",
   "schema_version": 1,
-  "description": "舵机逐度转向指令（request L1；本仓首个 request 类负载 schema——顶层钉请求 args 形状，应答 result 形状钉在 $defs.response/$defs.response_error）。双面承载：模块面 modules/rr3-act/src/rpc.rs 的 rr3_servo_parse_args + servo 应答体（json!({angle_deg, move_ms})），与板侧帧执行面 tools/esp32-periph-base/src/main.rs 的 frame_handle_servo（0.0.5 增补轮五 批C 路线二：板上不进城，宿主 rr-hal::esp32_uart 桥后端经 rr3.call 帧 direct 点名）共用同形状——schema 是两实现的共同 pin。axis 是板侧帧面扩展键（宿主单轴 Rr3PwmServo trait ↔ 板上双轴云台的映射面；模块面无此键）。业务性失败两实现同款折 result.error 点名。",
+  "description": "舵机逐度转向指令（request L1；本仓首个 request 类负载 schema——顶层钉请求 args 形状，应答 result 形状钉在 $defs.response/$defs.response_error）。双面承载：模块面 rock3-modules/rr3-act/src/rpc.rs 的 rr3_servo_parse_args + servo 应答体（json!({angle_deg, move_ms})），与板侧帧执行面 rock3-tools/esp32-periph-base/src/main.rs 的 frame_handle_servo（0.0.5 增补轮五 批C 路线二：板上不进城，宿主 rr-hal::esp32_uart 桥后端经 rr3.call 帧 direct 点名）共用同形状——schema 是两实现的共同 pin。axis 是板侧帧面扩展键（宿主单轴 Rr3PwmServo trait ↔ 板上双轴云台的映射面；模块面无此键）。业务性失败两实现同款折 result.error 点名。",
   "type": "object",
   "oneOf": [
     { "$ref": "#/$defs/write" },
@@ -12,7 +12,7 @@
     "axis": {
       "type": "string",
       "enum": ["pan", "tilt"],
-      "description": "板侧帧面扩展：轴选择，缺省 pan（宿主 RR3_HAL_PERIPH_AXIS env 与本参数两级映射，模块面不受理本键）。分轴行程（批N3 件五门 g 收敛：行程唯一真值点 = 执行轴档案 hardware/<形态>/axis/<instance>.toml，模块面经 RR3_ACT_AXIS_STATE 注入、板侧帧面经生成表 axis_gen.rs 同源）：esp32-mini 实锤 pan [60,120] / tilt [80,100]（中位 90，2026-10-12 现场裁定）；两轴各自裁决，越程点名拒收"
+      "description": "板侧帧面扩展：轴选择，缺省 pan（宿主 RR3_HAL_PERIPH_AXIS env 与本参数两级映射，模块面不受理本键）。分轴行程（批N3 件五门 g 收敛：行程唯一真值点 = 执行轴档案 rock3-hardware/<形态>/axis/<instance>.toml，模块面经 RR3_ACT_AXIS_STATE 注入、板侧帧面经生成表 axis_gen.rs 同源）：esp32-mini 实锤 pan [60,120] / tilt [80,100]（中位 90，2026-10-12 现场裁定）；两轴各自裁决，越程点名拒收"
     },
     "write": {
       "description": "写变体：转角执行（模块面/板侧帧面共用）",

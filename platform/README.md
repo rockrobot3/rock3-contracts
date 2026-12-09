@@ -1,7 +1,7 @@
 # platform —— 平台表的 schema（不是取值）
 
 本目录只定义**平台事实登记表**的形状：段序、封闭值域、缺失语义。具体平台的取值
-住 `hardware/soc/<chip>.toml`（ADR-0033 第 2 节；`<chip>` 即装配单 `[platform].chip`
+住 `rock3-hardware/soc/<chip>.toml`（ADR-0033 第 2 节；`<chip>` 即装配单 `[platform].chip`
 的外键），随硬件仓演进；契约仓不承载某颗芯片的物理事实。
 
 ## 段序（固定）

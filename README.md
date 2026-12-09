@@ -1,7 +1,7 @@
 # contracts —— 字节级共享契约（[SC] 唯一事实源）
 
-Rust 基座（`base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-brain`）对同一份文件做编解码；brain 侧
-何时接入属实况，见 [docs/status.md](../docs/docs-rock/status.md)。
+Rust 基座（`rock3-base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-brain`）对同一份文件做编解码；brain 侧
+何时接入属实况，见 [rock3-docs/status.md](../rock3-docs/docs-rock/status.md)。
 任何一侧改格式，必须先改这里，且只增不改。
 
 ## 目录布局（ADR-0034 裁定 1）
@@ -11,7 +11,7 @@ Rust 基座（`base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-brain`�
 | `wire/` | `envelope.schema.json`（128B 头逐字节偏移 + payload 类型/flags/错误码枚举）与 `golden/`（同机字节基准） |
 | `messaging/` | `topics.toml`（主题所有权注册表）与 `events/*.schema.json`（各模块事件负载） |
 | `capability/` | `slots.toml` / `roles.toml` / `devices.toml` / `face-expressions.toml` 四张能力词表 |
-| `platform/` | **只放 schema**：段序、封闭值域、缺失语义；具体平台取值住 `hardware/soc/<chip>.toml` |
+| `platform/` | **只放 schema**：段序、封闭值域、缺失语义；具体平台取值住 `rock3-hardware/soc/<chip>.toml` |
 | `compat/` | 跨线格式代次的对拍向量；同代基准仍在 `wire/golden/` |
 
 `VERSION` 是契约代次，`compat.toml` 是兼容窗口（`wire` 代次 + `readable_wire` 窗口 +
@@ -22,21 +22,21 @@ Rust 基座（`base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-brain`�
 
 | 文件 | 作用 | 稳定级 |
 |---|---|---|
-| `wire/envelope.schema.json` | A-IPC 128B 消息头逐字节偏移表 + payload 类型/flags/错误码枚举；探针副本 = `tools/pi-periph-probe/envelope_gen.py`（tools/rr3-codegen 生成，重跑 diff 为空 = 门 ⑨-d） | L1 |
+| `wire/envelope.schema.json` | A-IPC 128B 消息头逐字节偏移表 + payload 类型/flags/错误码枚举；探针副本 = `rock3-tools/pi-periph-probe/envelope_gen.py`（rock3-tools/rr3-codegen 生成，重跑 diff 为空 = 门 ⑨-d） | L1 |
 | `wire/golden/event-header-128.hex` | 一条真实头的 hex 向量（IPC-T-001 的**同机**基准；跨架构等值另见下） | L1 |
-| `messaging/topics.toml` | 主题所有权注册表：`[[owner]]` + `[[topic]]` 两组表（校验入口共三处——`rr3-mkmod` 生成自检、`rr-registry` 契约测试、rrd 在册表判定 `RrdRegistry::rr3_reg_pub_check`；职责与顺序见 [docs/architecture/architecture.md §6.3](../docs/docs-rock/architecture/architecture.md)，第三个入口的线上接线进度属实况，见 [docs/status.md](../docs/docs-rock/status.md)） | L2 |
-| `capability/slots.toml` | 能力格坐标系总表：`[[slot]]`（name/layer/note），三层 base/body/cognition（查册门真值见下"slots.toml 裁定"） | L2 |
-| `capability/roles.toml` | 角色词表（增补轮六 §4.1 新建）：`[[role]]`（name/slot/kind/iface/requires/derives/direction/droppable/input_only_ok/per_instance/note）——profiles `[pins]` 的 role 外键、rrd 派生器（derives）与门 a 六表对账的真值源；slot 外键必须命中 `slots.toml`，iface 外键必须命中 `RR3_ASSEMBLE_HANDLE_TRAITS`（两者由 ⑨-a 报告模式执法——2026-10-18 批N2 件六建步：红账三段对低水位基线 `tools/ci/baseline/gate-a-baseline.txt`，转红随基-39 全刀落完） | L2 |
+| `messaging/topics.toml` | 主题所有权注册表：`[[owner]]` + `[[topic]]` 两组表（校验入口共三处——`rr3-mkmod` 生成自检、`rr-registry` 契约测试、rrd 在册表判定 `RrdRegistry::rr3_reg_pub_check`；职责与顺序见 [rock3-docs/architecture/architecture.md §6.3](../rock3-docs/docs-rock/architecture/architecture.md)，第三个入口的线上接线进度属实况，见 [rock3-docs/status.md](../rock3-docs/docs-rock/status.md)） | L2 |
+| `capability/slots.toml` | 能力格坐标系总表：`[[slot]]`（name/layer/note），三层 rock3-base/body/cognition（查册门真值见下"slots.toml 裁定"） | L2 |
+| `capability/roles.toml` | 角色词表（增补轮六 §4.1 新建）：`[[role]]`（name/slot/kind/iface/requires/derives/direction/droppable/input_only_ok/per_instance/note）——profiles `[pins]` 的 role 外键、rrd 派生器（derives）与门 a 六表对账的真值源；slot 外键必须命中 `slots.toml`，iface 外键必须命中 `RR3_ASSEMBLE_HANDLE_TRAITS`（两者由 ⑨-a 报告模式执法——2026-10-18 批N2 件六建步：红账三段对低水位基线 `rock3-tools/ci/baseline/gate-a-baseline.txt`，转红随基-39 全刀落完） | L2 |
 | `capability/devices.toml` | 器件型号词表（增补轮六 §4.1b 新立，sense S-13）：`[[device]]`（model/bus/addrs/baud_ok/id_reg/peak_ma/mate）——门 o 在册对账、门 i 前件、§12.1 器件级在位探测（id_reg，缺省时探测面只许报 reachable/absent）与校验⑨ 电流互校的真值源；装载期不认型号（D10a），评审期与出厂自检必须认 | L2 |
-| `hardware/soc/<chip>.toml`（schema 见 [`platform/README.md`](platform/README.md)） | 平台事实登记表（增补轮六 §4.6 新立，基-22），每平台一份**五段（顺序固定，空集必须显式写）**：`[[controller]]` 在册控制器词表（name/kind/channels，kind 封闭七值 pwm/gpio/i2c/spi/vspi/adc/uart）、`[capabilities]` 能力集（adc_pins/input_only_pins/no_open_drain/output_capable_pins，空集必须显式写并带行级注记）、`[[conflict]]` 冲突矩阵（group/pins/controllers/why，无冲突显式写 `conflict = []`）、`[construction]` 具名构造表（键 = `controller:role:instance` 三元串，值 = 平台侧构造路径）、`[controller_wordform]` host 词形派生表（键 = 词形派生物理键，值 = 控制器名前缀；rtos 档空表显式声明）——校验 ③-b/④-b/⑤-a/⑤-b/⑧ 的判据前件。段序固定为 controller → capabilities → （conflict）→ construction → controller_wordform；无冲突时 `conflict = []` 是**顶层键**，TOML 要求它落在任何段头之前，故四份表里它都出现在 `[[controller]]` 之前——位置不同不是形状不同；**不是器件型号**（D10a：装载期不认型号，器件能力住 devices.toml）、不与 profiles `[supplies]` 并表（三份数据三个主人）；rr-registry `src/platform.rs` fail-closed 读表（任一段缺即红，宽容 = F-6 病）。取值（esp32/esp32s3/rk3566/raspberry-pi-4）已按 ADR-0033 迁往 `hardware/soc/`，契约仓只留 schema | L2 |
-| `capability/face-expressions.toml` | 表情白名单契约（增补轮六 §4.5 新立，批N1 n1-8）：`expressions` 全集 52 态（7 基态 + char 单字符档 36 态 + 9 情绪/彩蛋态，顺序即帧表序）+ `board_subset` 板侧可渲染 16 态——白名单唯一事实源；宿主投影 = atoms/face `RR3_FACE_EXPRESSIONS`（include_str! 逐名对账），板侧副本 = `topics_gen.rs`（tools/rr3-codegen 生成，重跑 diff 为空 = 门 f 拟 ⑨-d）；扩态走契约级评审并三处同批 | L2 |
+| `rock3-hardware/soc/<chip>.toml`（schema 见 [`platform/README.md`](platform/README.md)） | 平台事实登记表（增补轮六 §4.6 新立，基-22），每平台一份**五段（顺序固定，空集必须显式写）**：`[[controller]]` 在册控制器词表（name/kind/channels，kind 封闭七值 pwm/gpio/i2c/spi/vspi/adc/uart）、`[capabilities]` 能力集（adc_pins/input_only_pins/no_open_drain/output_capable_pins，空集必须显式写并带行级注记）、`[[conflict]]` 冲突矩阵（group/pins/controllers/why，无冲突显式写 `conflict = []`）、`[construction]` 具名构造表（键 = `controller:role:instance` 三元串，值 = 平台侧构造路径）、`[controller_wordform]` host 词形派生表（键 = 词形派生物理键，值 = 控制器名前缀；rtos 档空表显式声明）——校验 ③-b/④-b/⑤-a/⑤-b/⑧ 的判据前件。段序固定为 controller → capabilities → （conflict）→ construction → controller_wordform；无冲突时 `conflict = []` 是**顶层键**，TOML 要求它落在任何段头之前，故四份表里它都出现在 `[[controller]]` 之前——位置不同不是形状不同；**不是器件型号**（D10a：装载期不认型号，器件能力住 devices.toml）、不与 profiles `[supplies]` 并表（三份数据三个主人）；rr-registry `src/platform.rs` fail-closed 读表（任一段缺即红，宽容 = F-6 病）。取值（esp32/esp32s3/rk3566/raspberry-pi-4）已按 ADR-0033 迁往 `rock3-hardware/soc/`，契约仓只留 schema | L2 |
+| `capability/face-expressions.toml` | 表情白名单契约（增补轮六 §4.5 新立，批N1 n1-8）：`expressions` 全集 52 态（7 基态 + char 单字符档 36 态 + 9 情绪/彩蛋态，顺序即帧表序）+ `board_subset` 板侧可渲染 16 态——白名单唯一事实源；宿主投影 = atoms/face `RR3_FACE_EXPRESSIONS`（include_str! 逐名对账），板侧副本 = `topics_gen.rs`（rock3-tools/rr3-codegen 生成，重跑 diff 为空 = 门 f 拟 ⑨-d）；扩态走契约级评审并三处同批 | L2 |
 | `messaging/events/*.schema.json` | 各模块事件负载 schema（命名规则与模板见 [`messaging/events/README.md`](messaging/events/README.md)） | L2 |
 
 > **golden 向量的效力边界**：它钉住的是"本机 Rust 编解码与契约字节逐位一致"（IPC-T-001 侧），
 > 跨架构（x86 与 aarch64 布局一致，即 IPC-T-003）的等值证明由**契约外**的对拍脚本
-> `tools/ci/platform/ipct003.sh` 承载（宿主 / linux-arm64 容器 / xtensa 编译期 const / 本 golden 多路
+> `rock3-tools/ci/platform/ipct003.sh` 承载（宿主 / linux-arm64 容器 / xtensa 编译期 const / 本 golden 多路
 > 对拍）——2026-10-11 CI ipct003 job `--strict` 四路全绿回执在案，IPC-T-003 已移入
-> `envelope.schema.json` 的 `x-rock3-v0.0.1-coverage`；实况见 [docs/status.md](../docs/docs-rock/status.md)。
+> `envelope.schema.json` 的 `x-rock3-v0.0.1-coverage`；实况见 [rock3-docs/status.md](../rock3-docs/docs-rock/status.md)。
 
 > **`envelope.schema.json` 是"给人读、给测试对照"的数据契约，不是喂校验器的 schema**：它该读、
 > 该对照，但**不该**喂给 JSON Schema 校验器——文件里的 `"$schema": ".../draft/2020-12/schema"` 键
@@ -44,11 +44,11 @@ Rust 基座（`base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-brain`�
 > Schema 语义解释会得出错误结论。（`events/*.schema.json` 落定时则相反：那才是给校验器用的负载
 > schema。）契约的执行入口分两层说：envelope 字节级由 `cargo test -p rr-ipc`（偏移/枚举对齐
 > 与 `tests/envelope_meta.rs` 的元数据守护，读 JSON 而非 Rust 自比；守护条数的唯一登记处是
-> [docs/process/conventions.md](../docs/docs-rock/process/conventions.md) §2，本文件不复述数字）与
-> `bash tools/ci/check.sh`（manifest、主题前缀与注册表形状）兜住；主题前缀归属则在生成/契约
+> [rock3-docs/process/conventions.md](../rock3-docs/docs-rock/process/conventions.md) §2，本文件不复述数字）与
+> `bash rock3-tools/ci/check.sh`（manifest、主题前缀与注册表形状）兜住；主题前缀归属则在生成/契约
 > 两路自检之外有第三处入口——rrd 在册表 `RrdRegistry::rr3_reg_pub_check`（判定逻辑已交付，
-> 是否接到线上连接路径以 [docs/status.md](../docs/docs-rock/status.md) 为准；三入口职责见
-> [docs/architecture/architecture.md](../docs/docs-rock/architecture/architecture.md) §6.3）。
+> 是否接到线上连接路径以 [rock3-docs/status.md](../rock3-docs/docs-rock/status.md) 为准；三入口职责见
+> [rock3-docs/architecture/architecture.md](../rock3-docs/docs-rock/architecture/architecture.md) §6.3）。
 
 ## topics.toml 裁定
 
@@ -70,17 +70,17 @@ Rust 基座（`base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-brain`�
    topic 数与 kind 分布**就是 `topics.toml` 本身**，本文件不抄副本（抄来的数一次 append 就漂）。
    STREAM 类主题 v0.0.1 仅登记、不实现传输。
 5. **上述形状是机器钉住的**：`cargo test -p rr-registry --test contract` 里的
-   `registry_shape_is_pinned` 按 `contracts/topics.toml` 的解析结果断言 owner 数、topic 数、
+   `registry_shape_is_pinned` 按 `rock3-contracts/topics.toml` 的解析结果断言 owner 数、topic 数、
    `kind` 分布，以及全部 `(name, owner, kind)` 三元组逐条在册。计数做成硬 pin 是
    **刻意的，不是禁止 append**：新增主题合法，但必须是一次有意识的编辑——同一次改动里同时更新
-   `contracts/topics.toml`、该测试的期望值，以及任何把这些数字当事实抄进正文的文档
-   （用例条数的唯一登记处是 [docs/process/conventions.md](../docs/docs-rock/process/conventions.md) §2）。
+   `rock3-contracts/topics.toml`、该测试的期望值，以及任何把这些数字当事实抄进正文的文档
+   （用例条数的唯一登记处是 [rock3-docs/process/conventions.md](../rock3-docs/docs-rock/process/conventions.md) §2）。
    删主题、改 kind、改 owner 数都会红。
 
 ## slots.toml 裁定（ADR-0012）
 
 1. 能力格（slot）= 固定命名的能力位，只描述"这里需要/可以有什么"，不描述"谁来填"（谁填登记在
-   [`profiles/`](../profiles/reference/default.toml) 装配单，纯数据）。总表与 topics.toml 同级同纪律：**只增不改**，
+   [`rock3-profiles/`](../rock3-profiles/reference/default.toml) 装配单，纯数据）。总表与 topics.toml 同级同纪律：**只增不改**，
    破坏性变更升 `schema_version`；**不留空格**——进表的都是有明确供给方或需求的格。
 2. 分三层：**base**（`bus.publish`/`bus.subscribe`/`bus.rpc`/`net.online`/`power.battery`/
    `power.rail`/`power.budget`，即 `module.schema.toml` `[rules] base_capabilities` 的表内化，
@@ -94,8 +94,8 @@ Rust 基座（`base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-brain`�
    共用同一份 base 真值，第二份白名单不存在。
 4. **上述形状是机器钉住的**：`cargo test -p rr-registry --test contract` 里的
    `slots_registry_shape_is_pinned` 断言全部 23 条 `(name, layer)` 逐条在册、层分布 7/12/4。
-   新增格位合法，但必须是一次有意识的编辑——同一次改动里同步更新 `contracts/slots.toml`、
-   该测试常量与计数、`profiles/default.toml`（如涉及绑定面），以及把这些数字当事实抄进正文的文档。
+   新增格位合法，但必须是一次有意识的编辑——同一次改动里同步更新 `rock3-contracts/slots.toml`、
+   该测试常量与计数、`rock3-profiles/default.toml`（如涉及绑定面），以及把这些数字当事实抄进正文的文档。
 
 ## 演进规则（ADR-0007 决策二）
 
@@ -103,19 +103,19 @@ Rust 基座（`base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-brain`�
 2. 破坏性变更必须升 `envelope.schema.json` 顶层的 **`x-schema-version`** major（该键是 2026-09-29
    追加的元数据键，当前值 1，由 `cargo test -p rr-ipc --test envelope_meta` 与 Rust
    `RR3_CONTRACT_SCHEMA_VERSION` 逐值钉住），并在 `topics.toml` 登记受影响主题。
-   `topics.toml` 与 `base/runtime/services/rr-registry/src/module.schema.toml` 各自另有同名整型键
+   `topics.toml` 与 `rock3-base/runtime/services/rr-registry/src/module.schema.toml` 各自另有同名整型键
    `schema_version`（当前同为 1），三者不要混写
 3. 消息头扩展**只允许写 reserved 区**并经 `flags` 标记启用（保持与 A-IPC 标准逐字节兼容）；
    **2026-10-30 已启用第一笔扩展**：reserved 前 4 字节（offset 44..48）= `payload_crc32`
    （载荷 CRC32），余 80 字节（48..128）仍须全零。该扩展为硬切换（旧端按 reserved 非零拒帧），
-   决策与实施点见 [ADR-0006](../docs/docs-rock/process/adr/ADR-0006-采用AiryIPC线格式与rr-ipc分层.md) 决策 1 追加项
-4. 门禁检查以 `bash tools/ci/check.sh` 为**唯一入口**（本地与 CI 同一命令，命名沿用方案 D7 的"三检查"；
+   决策与实施点见 [ADR-0006](../rock3-docs/docs-rock/process/adr/ADR-0006-采用AiryIPC线格式与rr-ipc分层.md) 决策 1 追加项
+4. 门禁检查以 `bash rock3-tools/ci/check.sh` 为**唯一入口**（本地与 CI 同一命令，命名沿用方案 D7 的"三检查"；
    远程在 atomgit，平台自动触发待确认，见方案 §7 遗留项）：
    ① workspace 编译（`--all-targets`，含测试目标）/ ①b workspace 全量测试 /
    ② manifest schema 校验 + 注册表形状 pin / ②b mkmod 输出即契约用例 / ③ 主题前缀归属 /
    ④ 仓内所有独立 Rust 工程编译 / ⑤ 文档门（已跟踪 md 不得为空、相对链接不得断）/
    ⑥ 独立工程测试接线 / ⑦ §13 静态断言四件 / ⑧ 件级判据三门（对拍计数·依赖闭包·注入面校验）
-   （步序、命令与每步条数的权威表见 [docs/process/conventions.md](../docs/docs-rock/process/conventions.md) §2，
+   （步序、命令与每步条数的权威表见 [rock3-docs/process/conventions.md](../rock3-docs/docs-rock/process/conventions.md) §2，
    本文件不抄数字）
 
 ### 演进登记（逐条留痕）
@@ -131,17 +131,17 @@ Rust 基座（`base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-brain`�
 - **2026-09-30 · IPC-T-003 就绪登记（仍是"关于测试的陈述"更正，非契约变更）**：
   `x-rock3-v0.0.1-uncovered` 里 IPC-T-003 的描述更新为"夹具与脚本就绪、双架构真跑待容器环境"。
   新增三件：`rr-ipc/src/bin/ipct003_dump.rs`（golden 头 + 五种 payload 类型各一帧的 hex 夹具）、
-  `tools/ci/platform/ipct003.sh`（宿主 / linux-arm64 容器 / golden 三方对拍；**不进门禁步序**，
+  `rock3-tools/ci/platform/ipct003.sh`（宿主 / linux-arm64 容器 / golden 三方对拍；**不进门禁步序**，
   登记于 conventions.md §2 的平台条件脚本）、header.rs 的编译期 const 断言（偏移连续、
   头长 128、magic LE 字节、payload 枚举值，随任意目标编译求值）。偏移、枚举、magic、
   golden 向量与线上行为一字未动；Docker 装好后容器真跑，跑成即可把该条移入 coverage。
-- **2026-09-30 · `contracts/events/` 落首个真实事件 schema `sense-audio-vad_start.schema.json`
+- **2026-09-30 · `rock3-contracts/events/` 落首个真实事件 schema `sense-audio-vad_start.schema.json`
   （schema_version 1，M3）**：新增文件，append 不改既有，`topics.toml` 无需变更（
   `rr3-sense/audio/vad_start` 已在册）。schema 形状以 `rr3-sense/src/audio/mod.rs` 的
   `rr3_vad_event_body` 为事实源：同主题承载 onset/offset 两种边沿，`rms_peak` 仅 onset 携带
   （用 `allOf`+`if/then` 表达），`seq` 是 vad 事件流自己的计数、与 `rr3-sense/audio/pcm` 的
   stream seq 各自独立。`rr3-sense/audio/pcm` 的 STREAM 负载 schema 未落（pcm_b64 编码的
-  冻结时机属 M5 shm 迁移裁定，ADR-0007），登记为已知空缺，见 [docs/status.md](../docs/docs-rock/status.md)。
+  冻结时机属 M5 shm 迁移裁定，ADR-0007），登记为已知空缺，见 [rock3-docs/status.md](../rock3-docs/docs-rock/status.md)。
 - **2026-09-30 · trace_id 语义登记（rock3 对 128B 头 `trace_id` 字段的用法细化，非契约变更）**：
   128B 头的 `trace_id`（offset 8，uint64）在 rock3 v0.0.1 的线上语义为——
   **0 = 非代理**（普通发布 / 直发帧的缺省值）；**`rr3.call` 代理请求的 trace_id = 调用方 task**
@@ -151,9 +151,9 @@ Rust 基座（`base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-brain`�
   OpenTelemetry 注释是分层关系：字节布局与"不解释即透传"是 L1 冻结面，rock3 的用法语义
   登记在本文件演进记录层，不改偏移、不改字段宽度、不改线上行为。计划中的 OpenTelemetry
   串联（单调递增 + 随机后缀）留具身化阶段，届时如与本条冲突走"只增不改"评审。
-- **2026-10-01 · `contracts/slots.toml` 落盘（ADR-0012 裁定 1，能力格坐标系）**：新增文件（20 格 =
+- **2026-10-01 · `rock3-contracts/slots.toml` 落盘（ADR-0012 裁定 1，能力格坐标系）**：新增文件（20 格 =
   base 5 + body 11 + cognition 4），append 不改既有，`topics.toml` 无需变更。同批落盘
-  `profiles/default.toml`（装配单，纯数据）与 rr-registry 查册门（`src/slots.rs` +
+  `rock3-profiles/default.toml`（装配单，纯数据）与 rr-registry 查册门（`src/slots.rs` +
   `tests/contract.rs` 全集层用例：manifest/profile 双侧查册、基础层与 `base_capabilities`
   钉死等价、格位表形状 pin）。基础层格名随 `base_capabilities` 原名（两段式），ADR-0012
   正文"基础层单段"的示例记法不采用——两份名单必须逐条相等，这是查册门与仲裁共用真值的前提。
@@ -169,9 +169,9 @@ Rust 基座（`base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-brain`�
   与 23 格（normal 20 / placeholder 3 / retired 0）**（2026-10-20 批N5 件二笔3 随 append 更新）——
   计数唯一事实源是 `topics.toml` 与 `slots.toml` 本身，
   任何文档复述这个数字都必须以两份表为准（本 README 下文 ③ 段已按现值更新，两处并存即是漂移教训，
-  见 `docs/process/adr/ADR-0021`/`ADR-0022` 的"计数分母要写死且要对"一条）；
-  `modules/rr3-act/module.toml`
-  （provides `act.relay` + exposes `rr3-act/relay/set`）、`profiles/default.toml`
+  见 `rock3-docs/process/adr/ADR-0021`/`ADR-0022` 的"计数分母要写死且要对"一条）；
+  `rock3-modules/rr3-act/module.toml`
+  （provides `act.relay` + exposes `rr3-act/relay/set`）、`rock3-profiles/default.toml`
   （bindings 16 条 + faces）。battery/low 定 L1：兜底触发面负载取最小集、不再扩字段，
   演化走"只增不改"评审。
 - **2026-10-05 · 0.0.3 批C 契约 append（0.0.3 版本收口方案 T3，Q1 裁定 + T3 补裁定）**：
@@ -181,7 +181,7 @@ Rust 基座（`base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-brain`�
   `events/brain-intent-result.schema.json`（intent/result 载荷 pin——对话记录四字段 +
   `actions` 结构化动作清单，元素 `{topic, args}`，词汇即契约主题零新造）与
   `events/act-relay_state.schema.json`（seq / on 两字段最小面）。同批更新 rr-registry
-  形状 pin（25 条三元组、kind 8-10-3-4）、`modules/rr3-act/module.toml`（publishes
+  形状 pin（25 条三元组、kind 8-10-3-4）、`rock3-modules/rr3-act/module.toml`（publishes
   + `rr3-act/relay/state`）。topics.toml 只增不改维持；schema_version 均为 1（新文件）。
 - **2026-10-05 · 0.0.4 批D 契约 append（0.0.4 版本洛克三号消化方案 D4，Q3 裁定）**：
   `topics.toml` 25→**28** 条（append `rr3-connect/wifi/scan` · `wifi/connect` ·
@@ -189,13 +189,13 @@ Rust 基座（`base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-brain`�
   `backend:"sim"` 诚实标注、connect 沿用 legacy `ssid`+`pass` 字段名与密码≥8 位语义、
   forget 承接 `/api/factory_reset` 的 WiFi 语义且 ≠ M6 整机恢复出厂；板上 NetworkManager
   cfg 门后置，方案 P4）。同批更新 rr-registry 形状 pin（28 条三元组、kind 11-10-3-4）、
-  `modules/rr3-connect/module.toml`（exposes + 三条）。`rr3-connect/net/link` 事件体以
+  `rock3-modules/rr3-connect/module.toml`（exposes + 三条）。`rr3-connect/net/link` 事件体以
   `mode` 字段（ap|station）增补配网态——负载只增不改，无 schema 文件（net/link 负载
   schema 本就未落，见 status.md 已知空缺）。topics.toml 只增不改维持。
 - **2026-10-05 · 0.0.5 Q3 裁定落档（pcm STREAM schema 维持已知空缺，零契约改动）**：
   `rr3-sense/audio/pcm` 的 STREAM 负载 schema **维持空缺不冻结**，并把 2026-09-30
   条目"冻结时机属 M5 shm 迁移裁定"的原表述升级为——**schema 冻结与 rrd shm 接线
-  绑定同一份后续 ADR**。裁定依据：[ADR-0008](../docs/docs-rock/process/adr/ADR-0008-传输层trait定型与uds实现.md)
+  绑定同一份后续 ADR**。裁定依据：[ADR-0008](../rock3-docs/docs-rock/process/adr/ADR-0008-传输层trait定型与uds实现.md)
   裁定 4"不写半成品"——pcm_b64 JSON 是 UDS 承载期的编码，shm 零拷贝接线后大概率改
   环形直读，给注定换承载的形状写冻结件即半成品（冻结一次、返工一次不如一次冻结到位）。
   本条只登记裁定口径，不新增、不修改任何契约文件；接线的实施（conn.rs / sense / brain
@@ -219,12 +219,12 @@ Rust 基座（`base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-brain`�
   `topics.toml` 28→**29** 条（append `rr3-sentinel/diag/probe` request L2——跨芯片哨兵的
   探针点名主题：rr-registry F2 门要求 `[rpc].exposes` 主题在册，e2e round-trip 判据即
   sim_peer 点名、哨兵 `result.echo` 原样回带）。同批新增 owner `rr3-sentinel`
-  （path `tools/firmware/espidf-sentinel`）——哨兵**总线身份**同批由 `rr3-espidf-sentinel` 改名合规
+  （path `rock3-tools/firmware/espidf-sentinel`）——哨兵**总线身份**同批由 `rr3-espidf-sentinel` 改名合规
   （词干纯小写是 `^rr3-[a-z]+$` 硬规则，module.schema.toml `module_name` 门；工程名/目录名
   espidf-sentinel 是 crate 名非总线身份，不变）。同批更新 rr-registry 形状 pin（29 条三元组、
   owner 8、kind 12-10-3-4）。topics.toml 只增不改维持。
 - **2026-10-12 · 0.0.5 第 IV 轮 MCP-0 契约级评审（MC-0 合并件：MCP-1 + MCP-2 作废登记 + MCP-3，承
-  [0.0.5 方案 §19 MC-0 / §18.4 防重规则①](../docs/docs-rock/process/dev/0.0.5/0.0.5版本洛克三号对齐与裁定方案.md)）**：
+  [0.0.5 方案 §19 MC-0 / §18.4 防重规则①](../rock3-docs/docs-rock/process/dev/0.0.5/0.0.5版本洛克三号对齐与裁定方案.md)）**：
   ① **MCP-1**：`topics.toml` 29→**30** 条（append `rr3-brain/audio/tts_pcm` stream L2——brain 侧
   TTS PCM 下行流，F-4 真人声通路的契约半边；载荷体**逐字段复用** `rr3-sense/audio/pcm` 已定形状
   `{seq, format, rate, channels, ms, pcm_b64}`（`rr3-sense` composite.rs `rr3_pcm_event_body`
@@ -246,7 +246,7 @@ Rust 基座（`base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-brain`�
   `events/interact-face-expression.schema.json`（`rr3-interact/face/expression`——expression
   变体（7 态白名单）/ frame 变体（板侧扩展 HAL 渲染，8x8 点阵 → OLED 64x64）双形状；应答
   `{expression, previous}` / `{applied}`）。双面承载共同 pin：模块面 rr3-act composite.rs /
-  rr3-interact face mech.rs，板侧帧执行面 tools/esp32-periph-base/src/main.rs 的
+  rr3-interact face mech.rs，板侧帧执行面 rock3-tools/esp32-periph-base/src/main.rs 的
   frame_handle_servo/frame_handle_face。两条主题均在册 request L1 不动——批C 复用在册主题
   零新增登记（MCP-1 防重规则①口径），topics.toml 全轮冻结维持。
 - **2026-10-18 · 0.0.5 增补轮六 批N2 件二 契约 append（ADR-0021 裁定 2：能源是第七位供给＋两张格）**：
@@ -266,7 +266,7 @@ Rust 基座（`base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-brain`�
   配套(b)）**：`roles.toml` **4→6** 条（append `power.rail.sense` / `power.current.sense`——
   slot=power.rail、iface=Rr3Power、requires=controller+addr、derives=i2c_bus+ina219_addr、
   per_instance=true，instance=域名 → pin_id=power.rail.sense.rail5v；schema_version 维持 1，
-  加角色＝append 非破坏）。covered normal 格 4→5，门 a 红账 23＝`tools/ci/baseline/gate-a-baseline.txt`
+  加角色＝append 非破坏）。covered normal 格 4→5，门 a 红账 23＝`rock3-tools/ci/baseline/gate-a-baseline.txt`
   基线初值（⑨-a 报告模式同件落 `check.sh`，转红终点＝基-39 全刀：switch/charger 归批N3，
   logic 内建格覆盖口径归转红收口件另裁）。归批N3 注记随两角色 note 在册。
 
@@ -285,5 +285,5 @@ Rust 基座（`base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-brain`�
   的宽度与对齐。**v0.0.1 只冻结 128B 头与 5 个 payload 类型枚举值，payload 视为不透明
   JSON 字节**；前缀编码留 M2 决策（届时同步影响 IPC-T-004 的 golden 向量）。
   Rust 侧实现按 **2 字节小端**取值（`rr-ipc` 的 `RR3_BODY_TYPE_PREFIX_LEN`，可照抄的字面量见
-  [docs/reference/rrd-rpc.md](../docs/docs-rock/reference/rrd-rpc.md) §1），**契约本体尚未把这一宽度写进
+  [rock3-docs/reference/rrd-rpc.md](../rock3-docs/docs-rock/reference/rrd-rpc.md) §1），**契约本体尚未把这一宽度写进
   `envelope.schema.json` 的冻结范围**——把它升进契约是一次契约变更（走 review），不是实现细节。

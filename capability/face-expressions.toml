@@ -1,17 +1,17 @@
 # RockRobot3 表情白名单契约（[SC] 契约层，单一事实源）
 # 全案（0.0.5 增补轮六）§4.5 生成物表：板侧表情白名单的 7 态集合"唯一来源随批N1
-# 定形，落 contracts/"（此前真值散在两处代码常量：宿主 rr3-interact atoms/face
+# 定形，落 rock3-contracts/"（此前真值散在两处代码常量：宿主 rr3-interact atoms/face
 # 43 态、板侧 esp32-periph-base 7 态，靠注释互指——正是 §4.5 要收的分叉）。
 #
 # 真值点（本文件）→ 副本与对账：
-# - 板侧副本：tools/esp32-periph-base/src/topics_gen.rs 的 RR3_FACE_EXPRS（由
-#   tools/rr3-codegen 生成，board_subset；重跑生成器 diff 为空 = 门 f 拟 ⑨-d）
-# - 宿主副本：modules/rr3-interact/atoms/face/face.rs 的 RR3_FACE_EXPRESSIONS
+# - 板侧副本：rock3-tools/esp32-periph-base/src/topics_gen.rs 的 RR3_FACE_EXPRS（由
+#   rock3-tools/rr3-codegen 生成，board_subset；重跑生成器 diff 为空 = 门 f 拟 ⑨-d）
+# - 宿主副本：rock3-modules/rr3-interact/atoms/face/face.rs 的 RR3_FACE_EXPRESSIONS
 #   （Rust 常量投影；include_str! 对账测试钉死逐名一致，扩态两处同批）
 #
 # 约束：expressions 有序不重复；board_subset ⊆ expressions（有序子集，下标与
 # 板侧帧表基态对齐）；扩态走契约级评审并同批改 face.rs 常量与 mech.rs 帧表。
-# 引用：全案 §4.5、§8 门 f（拟 ⑨-d）、contracts/events/interact-face-expression.schema.json
+# 引用：全案 §4.5、§8 门 f（拟 ⑨-d）、rock3-contracts/events/interact-face-expression.schema.json
 
 schema_version = 1
 
