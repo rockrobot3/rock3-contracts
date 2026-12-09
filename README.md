@@ -26,7 +26,7 @@ Rust 基座（`rock3-base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-br
 | `wire/golden/event-header-128.hex` | 一条真实头的 hex 向量（IPC-T-001 的**同机**基准；跨架构等值另见下） | L1 |
 | `messaging/topics.toml` | 主题所有权注册表：`[[owner]]` + `[[topic]]` 两组表（校验入口共三处——`rr3-mkmod` 生成自检、`rr-registry` 契约测试、rrd 在册表判定 `RrdRegistry::rr3_reg_pub_check`；职责与顺序见 [rock3-docs/architecture/architecture.md §6.3](../rock3-docs/docs-rock/architecture/architecture.md)，第三个入口的线上接线进度属实况，见 [rock3-docs/status.md](../rock3-docs/docs-rock/status.md)） | L2 |
 | `capability/slots.toml` | 能力格坐标系总表：`[[slot]]`（name/layer/note），三层 rock3-base/body/cognition（查册门真值见下"slots.toml 裁定"） | L2 |
-| `capability/roles.toml` | 角色词表（增补轮六 §4.1 新建）：`[[role]]`（name/slot/kind/iface/requires/derives/direction/droppable/input_only_ok/per_instance/note）——profiles `[pins]` 的 role 外键、rrd 派生器（derives）与门 a 六表对账的真值源；slot 外键必须命中 `slots.toml`，iface 外键必须命中 `RR3_ASSEMBLE_HANDLE_TRAITS`（两者由 ⑨-a 报告模式执法——2026-10-18 批N2 件六建步：红账三段对低水位基线 `rock3-tools/ci/baseline/gate-a-baseline.txt`，转红随基-39 全刀落完） | L2 |
+| `capability/roles.toml` | 角色词表（增补轮六 §4.1 新建）：`[[role]]`（name/slot/kind/iface/requires/derives/direction/droppable/input_only_ok/per_instance/note）——profiles `[pins]` 的 role 外键、rrd 派生器（derives）与门 a 六表对账的真值源；slot 外键必须命中 `slots.toml`，iface 外键必须命中 `RR3_ASSEMBLE_HANDLE_TRAITS`（两者由 ⑨-a 报告模式执法——2026-10-18 批N2 件六建步：红账三段对低水位基线 `ci/baseline/gate-a-baseline.txt`，转红随基-39 全刀落完） | L2 |
 | `capability/devices.toml` | 器件型号词表（增补轮六 §4.1b 新立，sense S-13）：`[[device]]`（model/bus/addrs/baud_ok/id_reg/peak_ma/mate）——门 o 在册对账、门 i 前件、§12.1 器件级在位探测（id_reg，缺省时探测面只许报 reachable/absent）与校验⑨ 电流互校的真值源；装载期不认型号（D10a），评审期与出厂自检必须认 | L2 |
 | `rock3-hardware/soc/<chip>.toml`（schema 见 [`platform/README.md`](platform/README.md)） | 平台事实登记表（增补轮六 §4.6 新立，基-22），每平台一份**五段（顺序固定，空集必须显式写）**：`[[controller]]` 在册控制器词表（name/kind/channels，kind 封闭七值 pwm/gpio/i2c/spi/vspi/adc/uart）、`[capabilities]` 能力集（adc_pins/input_only_pins/no_open_drain/output_capable_pins，空集必须显式写并带行级注记）、`[[conflict]]` 冲突矩阵（group/pins/controllers/why，无冲突显式写 `conflict = []`）、`[construction]` 具名构造表（键 = `controller:role:instance` 三元串，值 = 平台侧构造路径）、`[controller_wordform]` host 词形派生表（键 = 词形派生物理键，值 = 控制器名前缀；rtos 档空表显式声明）——校验 ③-b/④-b/⑤-a/⑤-b/⑧ 的判据前件。段序固定为 controller → capabilities → （conflict）→ construction → controller_wordform；无冲突时 `conflict = []` 是**顶层键**，TOML 要求它落在任何段头之前，故四份表里它都出现在 `[[controller]]` 之前——位置不同不是形状不同；**不是器件型号**（D10a：装载期不认型号，器件能力住 devices.toml）、不与 profiles `[supplies]` 并表（三份数据三个主人）；rr-registry `src/platform.rs` fail-closed 读表（任一段缺即红，宽容 = F-6 病）。取值（esp32/esp32s3/rk3566/raspberry-pi-4）已按 ADR-0033 迁往 `rock3-hardware/soc/`，契约仓只留 schema | L2 |
 | `capability/face-expressions.toml` | 表情白名单契约（增补轮六 §4.5 新立，批N1 n1-8）：`expressions` 全集 52 态（7 基态 + char 单字符档 36 态 + 9 情绪/彩蛋态，顺序即帧表序）+ `board_subset` 板侧可渲染 16 态——白名单唯一事实源；宿主投影 = atoms/face `RR3_FACE_EXPRESSIONS`（include_str! 逐名对账），板侧副本 = `topics_gen.rs`（rock3-tools/rr3-codegen 生成，重跑 diff 为空 = 门 f 拟 ⑨-d）；扩态走契约级评审并三处同批 | L2 |
@@ -34,7 +34,7 @@ Rust 基座（`rock3-base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-br
 
 > **golden 向量的效力边界**：它钉住的是"本机 Rust 编解码与契约字节逐位一致"（IPC-T-001 侧），
 > 跨架构（x86 与 aarch64 布局一致，即 IPC-T-003）的等值证明由**契约外**的对拍脚本
-> `rock3-tools/ci/platform/ipct003.sh` 承载（宿主 / linux-arm64 容器 / xtensa 编译期 const / 本 golden 多路
+> `ci/platform/ipct003.sh` 承载（宿主 / linux-arm64 容器 / xtensa 编译期 const / 本 golden 多路
 > 对拍）——2026-10-11 CI ipct003 job `--strict` 四路全绿回执在案，IPC-T-003 已移入
 > `envelope.schema.json` 的 `x-rock3-v0.0.1-coverage`；实况见 [rock3-docs/status.md](../rock3-docs/docs-rock/status.md)。
 
@@ -45,7 +45,7 @@ Rust 基座（`rock3-base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-br
 > schema。）契约的执行入口分两层说：envelope 字节级由 `cargo test -p rr-ipc`（偏移/枚举对齐
 > 与 `tests/envelope_meta.rs` 的元数据守护，读 JSON 而非 Rust 自比；守护条数的唯一登记处是
 > [rock3-docs/process/conventions.md](../rock3-docs/docs-rock/process/conventions.md) §2，本文件不复述数字）与
-> `bash rock3-tools/ci/check.sh`（manifest、主题前缀与注册表形状）兜住；主题前缀归属则在生成/契约
+> `bash ci/check.sh`（manifest、主题前缀与注册表形状）兜住；主题前缀归属则在生成/契约
 > 两路自检之外有第三处入口——rrd 在册表 `RrdRegistry::rr3_reg_pub_check`（判定逻辑已交付，
 > 是否接到线上连接路径以 [rock3-docs/status.md](../rock3-docs/docs-rock/status.md) 为准；三入口职责见
 > [rock3-docs/architecture/architecture.md](../rock3-docs/docs-rock/architecture/architecture.md) §6.3）。
@@ -109,7 +109,7 @@ Rust 基座（`rock3-base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-br
    **2026-10-30 已启用第一笔扩展**：reserved 前 4 字节（offset 44..48）= `payload_crc32`
    （载荷 CRC32），余 80 字节（48..128）仍须全零。该扩展为硬切换（旧端按 reserved 非零拒帧），
    决策与实施点见 [ADR-0006](../rock3-docs/docs-rock/process/adr/ADR-0006-采用AiryIPC线格式与rr-ipc分层.md) 决策 1 追加项
-4. 门禁检查以 `bash rock3-tools/ci/check.sh` 为**唯一入口**（本地与 CI 同一命令，命名沿用方案 D7 的"三检查"；
+4. 门禁检查以 `bash ci/check.sh` 为**唯一入口**（本地与 CI 同一命令，命名沿用方案 D7 的"三检查"；
    远程在 atomgit，平台自动触发待确认，见方案 §7 遗留项）：
    ① workspace 编译（`--all-targets`，含测试目标）/ ①b workspace 全量测试 /
    ② manifest schema 校验 + 注册表形状 pin / ②b mkmod 输出即契约用例 / ③ 主题前缀归属 /
@@ -131,7 +131,7 @@ Rust 基座（`rock3-base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-br
 - **2026-09-30 · IPC-T-003 就绪登记（仍是"关于测试的陈述"更正，非契约变更）**：
   `x-rock3-v0.0.1-uncovered` 里 IPC-T-003 的描述更新为"夹具与脚本就绪、双架构真跑待容器环境"。
   新增三件：`rr-ipc/src/bin/ipct003_dump.rs`（golden 头 + 五种 payload 类型各一帧的 hex 夹具）、
-  `rock3-tools/ci/platform/ipct003.sh`（宿主 / linux-arm64 容器 / golden 三方对拍；**不进门禁步序**，
+  `ci/platform/ipct003.sh`（宿主 / linux-arm64 容器 / golden 三方对拍；**不进门禁步序**，
   登记于 conventions.md §2 的平台条件脚本）、header.rs 的编译期 const 断言（偏移连续、
   头长 128、magic LE 字节、payload 枚举值，随任意目标编译求值）。偏移、枚举、magic、
   golden 向量与线上行为一字未动；Docker 装好后容器真跑，跑成即可把该条移入 coverage。
@@ -266,7 +266,7 @@ Rust 基座（`rock3-base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-br
   配套(b)）**：`roles.toml` **4→6** 条（append `power.rail.sense` / `power.current.sense`——
   slot=power.rail、iface=Rr3Power、requires=controller+addr、derives=i2c_bus+ina219_addr、
   per_instance=true，instance=域名 → pin_id=power.rail.sense.rail5v；schema_version 维持 1，
-  加角色＝append 非破坏）。covered normal 格 4→5，门 a 红账 23＝`rock3-tools/ci/baseline/gate-a-baseline.txt`
+  加角色＝append 非破坏）。covered normal 格 4→5，门 a 红账 23＝`ci/baseline/gate-a-baseline.txt`
   基线初值（⑨-a 报告模式同件落 `check.sh`，转红终点＝基-39 全刀：switch/charger 归批N3，
   logic 内建格覆盖口径归转红收口件另裁）。归批N3 注记随两角色 note 在册。
 
