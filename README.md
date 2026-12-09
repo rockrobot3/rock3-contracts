@@ -165,8 +165,8 @@ Rust 基座（`rock3-base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-br
   `events/power-battery-low.schema.json`（形状最小：seq / percent / voltage_mv；
   生产者 rr3-power 的 battery 实装落地后为形状唯一事实源）。同批更新 rr-registry 形状 pin
   （24 条三元组、kind 8-9-3-4、格位 21 / 层分布 5-12-4）。**2026-10-15 注**：本行是该批次的历史记录，
-  不改写；**现值为 44 条主题（event 12 / request 24 / notification 4 / stream 4，8 owner，2 条 retired）
-  与 23 格（normal 20 / placeholder 3 / retired 0）**（2026-10-20 批N5 件二笔3 随 append 更新）——
+  不改写；**现值为 47 条主题（event 14 / request 25 / notification 4 / stream 4，8 owner，2 条 retired）
+  与 23 格（normal 20 / placeholder 3 / retired 0）**（2026-12-10 批844 append 更新）——
   计数唯一事实源是 `topics.toml` 与 `slots.toml` 本身，
   任何文档复述这个数字都必须以两份表为准（本 README 下文 ③ 段已按现值更新，两处并存即是漂移教训，
   见 `rock3-docs/process/adr/ADR-0021`/`ADR-0022` 的"计数分母要写死且要对"一条）；
@@ -269,6 +269,20 @@ Rust 基座（`rock3-base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-br
   加角色＝append 非破坏）。covered normal 格 4→5，门 a 红账 23＝`ci/baseline/gate-a-baseline.txt`
   基线初值（⑨-a 报告模式同件落 `check.sh`，转红终点＝基-39 全刀：switch/charger 归批N3，
   logic 内建格覆盖口径归转红收口件另裁）。归批N3 注记随两角色 note 在册。
+- **2026-12-10 · 0.0.8 批844 异步播放契约 append（barge-in / 自回声同根：阻塞播放）**：
+  `topics.toml` 44→**47** 条（append `rr3-interact/tts/start` event L2、`tts/end` event L2、
+  `tts/stop` request L2——起播回执须在首块 PCM 交 sink **之前**发出；`end` 片级三态
+  done|cut|dropped、幂等键 (trace,unit)、自足可单条收口；`stop` 是 barge-in 的唯一执行面，
+  停播须为每个被取消的片先补 `end` 再让出队列位）。新增三份负载 schema：
+  `events/interact-tts-start.schema.json`（seq/trace/unit/units/planned_ms 五字段，
+  不设绝对时刻——裁定 R-2）、`events/interact-tts-end.schema.json`（`allOf` 双向钉
+  `reason` 仅非 done 携带）、`events/interact-tts-stop.schema.json`（request 类：顶层 args
+  `trace?`/`unit?`，`$defs` 钉 `{stopped, played_ms}` 与 `{error}`）。`rr3-interact/tts/text`
+  仅**追加三个可选 args**（`trace`/`unit`/`units`，三字段齐 = B 档异步 / 缺任一 = A 档同步，
+  不引版本协商）；B 档应答 `{queued, unit, units, planned_ms, chars}`、A 档
+  `{played_ms, chars}` 逐字保留。同批更新 rr-registry 形状 pin（47 条三元组、
+  kind 14-25-4-4）。全 append，`schema_version` 与 `RR3_CONTRACT_SCHEMA_VERSION` 均不动；
+  旧形状 A 档作回滚位保留到 0.0.9 首个整理窗（删除另立批）。
 
 ## 标准歧义登记（每半年随 ADR-0004 复查核对）
 

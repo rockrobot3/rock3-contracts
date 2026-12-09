@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "rr3-interact/tts/stop",
+  "schema_version": 1,
+  "description": "异步播放停播点名（0.0.8 批844；request 类，顶层钉 args、$defs 钉应答——照 act-servo-command.schema.json 先例）：barge-in 的唯一执行面。停播必须对每个被取消的片补一条 tts/end（已起播 = cut/reason=stop，未起播 = dropped/reason=stop），且先发 end 再把队列位置让出——'停播'与'自然播完'在事件面同形，消费侧不需要第二条判断路径。谁能点名由 rpc.exposes 归属门决定（谁没申报就不许调）；调用者策略不进 interact（ADR-0017 裁定 2）。生产者 = rock3-modules/rr3-interact 主循环，投递 SyncSender 让播放工作线程执行。",
+  "type": "object",
+  "properties": {
+    "trace": { "type": "integer", "minimum": 1, "description": "轮次号（可选）：缺 = 不限轮" },
+    "unit": { "type": "integer", "minimum": 1, "description": "片序号（可选）：缺 = 该轮当前片及后续待播片" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "response": {
+      "description": "应答 result 形状：played_ms = 被停掉那（几）片已播毫秒；无在播无待播也返 Ok（stopped:false，幂等——停一个不存在的播放不是失败）",
+      "type": "object",
+      "required": ["stopped", "played_ms"],
+      "properties": {
+        "stopped": { "type": "boolean" },
+        "played_ms": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "response_error": {
+      "description": "业务性失败折形状：args 类型错/越界在此点名；'没有可停的播放'不属错误（走 response.stopped:false）",
+      "type": "object",
+      "required": ["error"],
+      "properties": {
+        "error": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

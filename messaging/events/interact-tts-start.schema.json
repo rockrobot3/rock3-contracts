@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "rr3-interact/tts/start",
+  "schema_version": 1,
+  "description": "异步播放起播回执（0.0.8 批844）：B 档点名（三字段齐）受理后，**首块 PCM 交给 sink 之前**发出——顺序固定为切 talk → 发 start → 首块 sink.write，锚点须在首声之前（若放在首块 write 之后，ALSA 一次 write 本身耗一个 20ms 节拍，短应答偏差可达 100%）。生产者 = rock3-modules/rr3-interact 播放工作线程（rr3_tts_play 的首块回调）。与 brain intent 的 tts_ms 是同一公式（pcm_bytes / 2 * 1000 / 16000 整除截断）：tts_ms 是'已下发首片'、start 是'该片真起播'，两者收帧时刻差 = 首音延迟（消费侧本地时基）。不设绝对时刻字段（裁定 R-2）：既有事件 schema 均无 ts、Instant 不可跨进程、SystemTime 受 SNTP 对时跳变，收帧时刻本地打点即得锚点。",
+  "type": "object",
+  "required": ["seq", "trace", "unit", "units", "planned_ms"],
+  "properties": {
+    "seq": { "type": "integer", "minimum": 1, "description": "本事件流自增序号（各流各自独立计数，形制照 connect-net-link.schema.json 的 seq 惯例）" },
+    "trace": { "type": "integer", "minimum": 1, "description": "本轮对话轮次号，回显点名 args；与 brain-intent-result.schema.json 的 trace 同一词汇" },
+    "unit": { "type": "integer", "minimum": 1, "description": "本片在本轮内的序号（1 基），回显点名 args" },
+    "units": { "type": "integer", "minimum": 1, "description": "本轮计划片数，回显点名 args" },
+    "planned_ms": { "type": "integer", "minimum": 1, "description": "本片标称时长（毫秒）= pcm_bytes / 2 * 1000 / 16000 整除截断，与 say.rs 的 rr3_pcm_ms 和 intent 的 tts_ms 同公式" }
+  },
+  "additionalProperties": false
+}

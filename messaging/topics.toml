@@ -352,3 +352,24 @@ kind = "request"
 owner = "rr3-sentinel"
 stable = "L2"
 note = "哨兵安全核对拍点名（批G ⑤ 列板上腿）：跑真实原语回 JSON、不回显期望向量；与 diag/probe 同 owner 同 request 语义，供 rpc.exposes 契约校验"
+
+[[topic]]
+name = "rr3-interact/tts/start"
+kind = "event"
+owner = "rr3-interact"
+stable = "L2"
+note = "异步播放起播回执（0.0.8 批844，形状 = messaging/events/interact-tts-start.schema.json）：首块 PCM 交 sink **之前**发出，五字段 seq/trace/unit/units/planned_ms；与 intent 的 tts_ms 同公式可对表——tts_ms 是'已下发首片'、start 是'该片真起播'，两者收帧时刻差 = 首音延迟（消费侧本地时基；不带绝对时刻，裁定 R-2）。只在三字段齐的 B 档点名下发，A 档不发"
+
+[[topic]]
+name = "rr3-interact/tts/end"
+kind = "event"
+owner = "rr3-interact"
+stable = "L2"
+note = "异步播放收口（0.0.8 批844，形状 = messaging/events/interact-tts-end.schema.json）：片级三态 done|cut|dropped，幂等键 (trace,unit) 至多一条；**自足**（自带 trace/unit/played_ms/result，start 丢失也能独立收口）；停播与自然播完在事件面同形，消费侧不需要第二条判断路径"
+
+[[topic]]
+name = "rr3-interact/tts/stop"
+kind = "request"
+owner = "rr3-interact"
+stable = "L2"
+note = "异步播放停播点名（0.0.8 批844，形状 = messaging/events/interact-tts-stop.schema.json）：barge-in 的唯一执行面；args trace/unit 可选，缺省 = 不限轮 / 该轮当前片及后续待播片；应答 {stopped, played_ms}，无在播无待播也返 stopped:false（幂等，不折 error）；执行面须为每个被取消的片先补 end 再让出队列位"

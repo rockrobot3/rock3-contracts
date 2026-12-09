@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "rr3-interact/tts/end",
+  "schema_version": 1,
+  "description": "异步播放收口（0.0.8 批844）：片级三态 done|cut|dropped，幂等键 (trace,unit) 至多一条（发送侧状态机保证一次，接收侧重复到达不报错、不重算）。**自足**——自带 trace/unit/played_ms/result，即使 start 丢失也能独立收口，单条丢失不崩账是硬要求。发出时机：最后一块 sink.write 返回后、把队列位置让给下一片之前（写完 → 发 end → 允许下一片起播），'片间无缝'与'收口可观测'因此不互斥。丢失兜底三层：消费侧 planned_ms+尾窗(1000ms) 超时按 planned_ms 记账并 counter_bump(tts_end_missing,1)，不重发不重播；新 trace 的 start/dropped 即隐含上一 trace 结束；tts_end_sent 与消费侧累计条数对表，差值恒 = 丢包数。生产者 = rock3-modules/rr3-interact 播放工作线程。",
+  "type": "object",
+  "required": ["seq", "trace", "unit", "units", "result", "played_ms"],
+  "properties": {
+    "seq": { "type": "integer", "minimum": 1, "description": "本事件流自增序号（各流各自独立）" },
+    "trace": { "type": "integer", "minimum": 1, "description": "轮次号，回显点名 args（收口键 = (trace, unit)）" },
+    "unit": { "type": "integer", "minimum": 1, "description": "本片序号（1 基），回显点名 args" },
+    "units": { "type": "integer", "minimum": 1, "description": "本轮计划片数，回显点名 args" },
+    "result": {
+      "type": "string",
+      "enum": ["done", "cut", "dropped"],
+      "description": "片级三态：done = 全部样点按计划写完；cut = 已起播未写完（写腿失败 sink_write 或被 tts/stop 停播 stop）；dropped = 已受理入队但起播前被取消（stop 清队或进程停机 shutdown）——dropped 档未发过 start"
+    },
+    "played_ms": { "type": "integer", "minimum": 0, "description": "真正写进 sink 的毫秒数（样点数×1000/16000）；done = planned_ms，cut = 已播部分，dropped 恒 0" },
+    "reason": {
+      "type": "string",
+      "enum": ["sink_write", "stop", "shutdown"],
+      "description": "仅 result != done 时携带：写腿失败 / 被 tts/stop 停播 / 进程停机"
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": { "properties": { "result": { "const": "done" } }, "required": ["result"] },
+      "then": { "not": { "required": ["reason"] } }
+    },
+    {
+      "if": { "properties": { "result": { "enum": ["cut", "dropped"] } }, "required": ["result"] },
+      "then": { "required": ["reason"] }
+    }
+  ]
+}
