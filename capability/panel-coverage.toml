@@ -1,0 +1,17 @@
+# RockRobot3 面板覆盖申报词表（[SC] 契约层，批997 自 panel/server.rs 迁入——
+# 词表真值归契约面：Rust 侧无消费点，消费方是门禁 ⑩（steps/10.sh 自本文件导出）。
+# 单一事实源；词表外集合 = 申报无效 fail-closed 当场红。
+# 纪律：词表扩缩 = 契约级评审（与 ⑩ 分母五路一一对应，扩词表必须同批说明分母面）。
+# 行形约束：两行数组的引号串由 ⑩ 逐行导出——每条单行书写，不跨行。
+
+# covers 集合词表（I-19，批N4 件三）：covers 元素形制 = `<集合>/<字段>`，
+# 集合只认本表五路——与门 d 分母五路一一对应（`ops[].slot` ∪ `pin_id.field` ∪
+# `roles.requires` 每项 ∪ `domains` 字段 ∪ 轴档案字段）。
+cover_sets = ["ops", "pin", "role", "domain", "axis"]
+
+# applies 生效路径词表（I-20，批N4 件四，全案 §19.3 判据 1）：面板写口动了
+# 可配置集时必填的三态申报——`live` 即时生效｜`reboot` 重启进程生效｜
+# `reflash` 重烧固件生效。申报住 panel/server.rs 的 RR3_PANEL_ROUTES 第四列
+# （申报真值点），词表真值在本文件；词表外红、写口带 covers 申报而缺 applies 红；
+# UI 面对操作者显式告知（写口应答带 `applies` 字段，前端文案同义转述）。
+apply_modes = ["live", "reboot", "reflash"]
