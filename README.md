@@ -1,6 +1,6 @@
 # contracts —— 字节级共享契约（[SC] 唯一事实源）
 
-Rust 基座（`rock3-base/runtime/protocols/rr-ipc`）与 Python brain（`rr3-brain`）对同一份文件做编解码；brain 侧
+Rust 基座（`rock3-base/runtime/protocols/rr-ipc`）与 `rr3-brain`（Rust 模块）对同一份文件做编解码；brain 侧
 何时接入属实况，见 [rock3-docs/status.md](../rock3-docs/docs-closed/status.md)。
 任何一侧改格式，必须先改这里，且只增不改。
 
