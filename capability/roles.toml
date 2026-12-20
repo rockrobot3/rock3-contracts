@@ -151,7 +151,7 @@ note = "SPI 显示器件（链④真件档 MAX7219 点阵类）；host 侧 contr
 #    rr-hal 选择面当场点名并取 OLED 档）。derives 两键：i2c_bus 与
 #    power.battery.meter 共用同一词形派生机制（i2c<N> → 总线号；同总线同值，
 #    多实例共键判据天然成立），oled_addr 由 addr 派生（7-bit 地址域与 INA219
-#    同一个裁决函数）。requires 带 device：型号词外键 → rock3-contracts/devices.toml
+#    同一个裁决函数）。requires 带 device：型号词外键 → rock3-contracts/capability/devices.toml
 #    （SSD1306 已在册，addrs 0x3C/0x3D）——把"屏幕型号"从注释搬进机器判据。
 [[role]]
 name = "ui.face.i2c"
@@ -229,7 +229,7 @@ note = "语音活动判别面：不独立绑设备（输入流与 audio.capture 
 
 # —— 批N3 件八（基-39 N3 那一刀 + 器件角色进场，decisions.md §2 行 2）：I2C 读数
 #    器件三角色进场。requires 首次引用 device 键（[pins] 字段词表批N3 件八起十一键）：
-#    device = 器件型号词（外键 → rock3-contracts/devices.toml，门 o 装载侧执法；校验③-c
+#    device = 器件型号词（外键 → rock3-contracts/capability/devices.toml，门 o 装载侧执法；校验③-c
 #    精化判据——同 (bus, addr) 的多条 pin 须同 device 且型号在册——的字段）。
 #    derives 一律显式 []：三格共用既有读数源句柄（P-5：charger 与 battery.meter
 #    共用 INA219 同一读数面，env/imu 是 status=placeholder 格无句柄消费），不派生

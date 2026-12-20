@@ -1,5 +1,5 @@
 # RockRobot3 主题所有权注册表（[SC] 契约层，单一事实源）
-# 消费方：rock3-base/runtime/services/rr-registry（校验）、rock3-tools/mkmodule（脚手架自检）、docs 生成
+# 消费方：rock3-base/runtime/services/rr-registry（校验）、rock3-tools/cli/rr3-mkmod（脚手架自检）、docs 生成
 # 约束：owner 唯一；topic 必须以 "<owner>/" 开头；kind 对应 A-IPC payload 类型
 # 引用：ADR-0006 §2/§6、ADR-0007 决策一、naming.md
 
