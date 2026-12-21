@@ -13,7 +13,7 @@ decode→encode 往返无损；`tests/envelope_meta.rs` 另断言其解码字节
 `tts-pcm-frames.json` 是语音下行分帧的**同机**对拍基准（MC-1③）。立基准时是
 Python 腿（brain）分帧逐字段 + Rust 腿（interact）收流拼接逐字节两腿对拍；
 ADR-0016 把 brain 迁到 Rust 后 Python 腿退役，现由
-`rock3-modules/rr3-interact/src/rpc.rs` 的 `tts_pcm_buf_matches_shared_golden_vector`
+`rock3-modules/rr3-interact/src/rpc.rs` 的 `tts_pcm_buf_vector`
 单测把帧列逐帧 `rr3_base64_decode` 入收流缓冲、拼接流逐字节还原 `pcm_hex`
 （seq/ms 同拍断言）——向量保留为**冻结基准**，不再有第二腿。生成即冻结：
 重算验证按上述字节模式与 640B 切分规则。

@@ -143,7 +143,7 @@ droppable = true
 input_only_ok = false
 per_instance = false
 group = "ui.face.phys"
-note = "SPI 显示器件（链④真件档 MAX7219 点阵类）；host 侧 controller 词形 spidev<N> 派生总线号、channel 派生片选号，合成 spi_device=/dev/spidev<N>.<M>（与旧 [hardware] 直给值逐字节对齐，rock3-profiles/distro.toml 迁移批N3 件六）。物理走线（DIN/CS/CLK）由总线自身钉死，不占 physical 维"
+note = "SPI 显示器件（链④真件档 MAX7219 点阵类）；host 侧 controller 词形 spidev<N> 派生总线号、channel 派生片选号，合成 spi_device=/dev/spidev<N>.<M>（与旧 [hardware] 直给值逐字节对齐，rock3-profiles/variants/distro.toml 迁移批N3 件六）。物理走线（DIN/CS/CLK）由总线自身钉死，不占 physical 维"
 
 # —— W5-3（Pi 显示面 OLED 换装）：同格 ui.face 的第二条物理路径。SSD1306 128x64
 #    单色屏走 I2C1（GPIO2/3，7-bit 从地址 0x3C，2026-11-22 真机 ACK 实测），与

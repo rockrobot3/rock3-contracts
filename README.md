@@ -248,7 +248,7 @@ Rust 基座（`rock3-base/runtime/protocols/rr-ipc`）与 `rr3-brain`（Rust 模
   `events/interact-face-expression.schema.json`（`rr3-interact/face/expression`——expression
   变体（7 态白名单）/ frame 变体（板侧扩展 HAL 渲染，8x8 点阵 → OLED 64x64）双形状；应答
   `{expression, previous}` / `{applied}`）。双面承载共同 pin：模块面 rr3-act composite.rs /
-  rr3-interact face mech.rs，板侧帧执行面 rock3-tools/esp32-periph-base/src/main.rs 的
+  rr3-interact face mech.rs，板侧帧执行面 rock3-tools/firmware/esp32-periph-base/src/frame.rs 的
   frame_handle_servo/frame_handle_face。两条主题均在册 request L1 不动——批C 复用在册主题
   零新增登记（MCP-1 防重规则①口径），topics.toml 全轮冻结维持。
 - **2026-10-18 · 0.0.5 增补轮六 批N2 件二 契约 append（ADR-0021 裁定 2：能源是第七位供给＋两张格）**：
