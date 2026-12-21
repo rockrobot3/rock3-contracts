@@ -344,7 +344,7 @@ name = "rr3-sense/ops/list"
 kind = "request"
 owner = "rr3-sense"
 stable = "L2"
-note = "ops 槽快照只读点名（批N4 件九二）：白名单七槽应答（audio/doa/vad 三组）；面板 /api/sense/ops 读口"
+note = "ops 槽快照只读点名（批N4 件九二）：白名单十槽应答（audio/doa/vad 三组）；面板 /api/sense/ops 读口"
 
 [[topic]]
 name = "rr3-sentinel/diag/parity"
