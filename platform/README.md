@@ -8,7 +8,7 @@
 
 `controller` → `capabilities` → `conflict` → `construction` → `controller_wordform`。
 `conflict` 是**顶层键**（无冲突写 `conflict = []`），TOML 要求它落在任何段头之前，
-故四份表里它都出现在 `[[controller]]` 之前——位置不同不是形状不同。
+故六份表里它都出现在 `[[controller]]` 之前——位置不同不是形状不同。
 
 ## 五段语义
 
