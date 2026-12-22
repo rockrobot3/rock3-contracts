@@ -67,7 +67,7 @@ path = "rock3-tools/deploy/fw-set.sh"
 replacement = "release pipeline -> image-manifest.toml + 签名"
 status = "mapped"
 capabilities = [
-  { name = "seven-piece-set", maps_to = "发布流水线统一清单 artifacts", state = "adapter-pending" },
+  { name = "seven-piece-set", maps_to = "发布流水线固件发布集 + image-manifest", state = "mapped" },
   { name = "sha256-manifest", maps_to = "image-manifest 制品 sha256", state = "mapped" },
   { name = "partition-spool-check", maps_to = "image-manifest 预检/清单生成校验", state = "mapped" },
   { name = "bootloader-magic", maps_to = "发布流水线 bootloader 校验", state = "mapped" },
