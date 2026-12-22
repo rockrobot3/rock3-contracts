@@ -295,7 +295,7 @@ name = "rr3-act/ops/list"
 kind = "request"
 owner = "rr3-act"
 stable = "L2"
-note = "ops 槽快照只读点名（批N4 件九二）：白名单四槽应答（led/servo 两组），行程真值随轴档案不在快照面；面板 /api/act/ops 读口"
+note = "ops 槽快照只读点名（批N4 件九二）：白名单四槽应答（led/servo 两组），行程真值随轴档案不在快照面；servo.stall_detect 显式声明堵转检测能力（当前 unsupported，S40-1）；面板 /api/act/ops 读口"
 
 [[topic]]
 name = "rr3-connect/ops/list"
