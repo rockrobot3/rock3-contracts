@@ -88,6 +88,13 @@ owner = "rr3-act"
 stable = "L2"
 
 [[topic]]
+name = "rr3-act/servo/event"
+kind = "event"
+owner = "rr3-act"
+stable = "L2"
+note = "舵机运行期安全事件（timeout_stop 超时停轴通告，S40-1）"
+
+[[topic]]
 name = "rr3-act/motor/reflex"
 kind = "notification"
 owner = "rr3-act"
