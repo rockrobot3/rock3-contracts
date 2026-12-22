@@ -316,7 +316,7 @@ name = "rr3-power/ops/list"
 kind = "request"
 owner = "rr3-power"
 stable = "L2"
-note = "ops 槽快照只读点名（批N4 件九二）：白名单四槽应答（battery/charger 两组），rail 段键不在槽表不在快照面；面板 /api/power/ops 读口"
+note = "ops 槽快照只读点名（批N4 件九二）：白名单四槽应答（battery/charger 两组），rail 段键不在槽表不在快照面；battery.cutoff 显式声明关断能力（当前 unsupported，S40-2）；面板 /api/power/ops 读口"
 
 [[topic]]
 name = "rr3-brain/ops/set"
