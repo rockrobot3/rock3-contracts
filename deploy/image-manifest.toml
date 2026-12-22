@@ -1,0 +1,105 @@
+# SPDX-License-Identifier: Apache-2.0
+# RockRobot3 镜像清单契约（image-manifest，schema v1，S42-1/2）
+# 单一真源：字段集、目标能力矩阵、烧录模式与稳定退出码；rr3-flash/OTA/产线共用。
+
+schema_version = 1
+schema = "image-manifest"
+contract_version = "0.0.8"
+
+[fields]
+required = [
+  "schema_version", "schema", "product", "target", "sku", "version",
+  "source_commit", "features", "built_at", "toolchain", "artifacts",
+  "partition_table", "signing", "verify", "provision_schema",
+  "min_flasher_version",
+]
+
+[signing]
+algorithm = "ed25519"
+scope = "manifest-bytes-with-signature-blanked"
+key_id = "sha256-pubkey-prefix-8-bytes"
+signature_placeholder = "signature = \"\""
+
+[exit_codes]
+ok = 0
+usage = 2
+manifest = 3
+integrity = 4
+target = 5
+flash = 6
+verify_boot = 7
+permission = 8
+unsupported = 9
+
+[[target]]
+id = "esp32-classic"
+family = "esp32"
+chip = "esp32"
+modes = ["full", "preserve-nvs", "app-only", "erase"]
+backup = "full-readback"
+verify_boot = "serial"
+status = "adapter-pending"
+
+[[target]]
+id = "esp32-s3"
+family = "esp32"
+chip = "esp32s3"
+modes = ["full", "preserve-nvs", "app-only", "erase"]
+backup = "full-readback"
+verify_boot = "serial"
+status = "adapter-pending"
+
+[[target]]
+id = "rk3566"
+family = "rockchip"
+chip = "rk3566"
+modes = ["full", "erase"]
+backup = "optional-readback"
+verify_boot = "serial-ssh"
+status = "adapter-pending"
+
+[[target]]
+id = "pi4b"
+family = "block"
+chip = "bcm2711"
+modes = ["full", "preserve-nvs"]
+backup = "full-readback"
+verify_boot = "serial-ssh"
+status = "adapter-pending"
+
+[[target]]
+id = "k1"
+family = "block"
+chip = "spacemit-k1"
+modes = ["full"]
+backup = "optional-readback"
+verify_boot = "serial"
+status = "pending-hardware"
+
+[[target]]
+id = "k3"
+family = "block"
+chip = "spacemit-k3"
+modes = ["full"]
+backup = "optional-readback"
+verify_boot = "serial"
+status = "pending-hardware"
+
+[[target]]
+id = "host-distro"
+family = "host"
+chip = "host"
+modes = ["full", "app-only"]
+backup = "package-rollback"
+verify_boot = "health"
+status = "adapter-pending"
+
+[toolchain]
+required = ["esptool", "rkdeveloptool", "lsblk"]
+optional = ["qemu-img", "espflash", "dpkg"]
+
+[verify]
+boot_markers = ["RockRobot3 boot", "rr3-runtime ready"]
+negative_markers = ["Kernel panic", "manifest 读取失败", "EXHAUSTED"]
+timeout_s = 90
+smoke_profile = "health-status"

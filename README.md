@@ -35,6 +35,7 @@ Rust 基座（`rock3-base/runtime/protocols/rr-ipc`）与 `rr3-brain`（Rust 模
 | `capability/chain-contract.toml` | 全链路契约（S38，`schema_version = 1`）：轮次 FSM 状态/迁移、阶段预算、错误码字典、降级矩阵（host/S3/classic/K1-K3）与轮次记录/指标字段；消费方 `rr-dialog-mech` 与面板/CLI 链路视图同源；常量由 `rr3-codegen` 生成到 `rr-dialog-mech/src/generated.rs`（门 ⑨-d 对账） | L2 |
 | `wire/dialog-turn-record.schema.json` / `wire/dialog-turn-event.schema.json` | 轮次记录与阶段事件 schema（S38-4）：字段/状态/阶段/错误码/取消原因与 `chain-contract.toml` 同词；面板“对话与链路”与 CLI 输出共用 | L2 |
 | `wire/golden/dialog-turn/*.json` | 黄金轮次向量（S38-3）：normal/failure/cancel/timeout/retry/quota 六条，`rr-dialog-mech` 单测逐条跑通（同机基准） | L1 |
+| `deploy/image-manifest.toml` | 镜像清单契约（S42-1/2）：必需字段、目标能力矩阵（ESP32 classic/S3、RK3566、Pi 4B、K1/K3、host-distro）、模式/备份/验证能力、签名范围与稳定退出码；`rr3-flash` 内嵌消费 | L2 |
 | `messaging/events/*.schema.json` | 各模块事件负载 schema（命名规则与模板见 [`messaging/events/README.md`](messaging/events/README.md)） | L2 |
 
 > **golden 向量的效力边界**：它钉住的是"本机 Rust 编解码与契约字节逐位一致"（IPC-T-001 侧），
