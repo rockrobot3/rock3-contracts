@@ -1,0 +1,58 @@
+schema_version = 1
+schema = "rk3566-image"
+target = "rk3566"
+board = "radxa-zero3"
+genimage = "rock3-base/os/buildroot/board/radxa-zero3/genimage.cfg"
+post_image = "rock3-base/os/buildroot/board/radxa-zero3/post-image.sh"
+flash_doc = "rock3-base/os/buildroot/board/radxa-zero3/flash-maskrom.md"
+merged_image = "rock3-zero3.img"
+gpt = true
+
+[[partition]]
+name = "uboot-idbloader"
+image = "idbloader.img"
+offset = "32K"
+kind = "raw"
+[[partition]]
+name = "uboot-itb"
+image = "u-boot.itb"
+offset = "6M"
+kind = "raw"
+[[partition]]
+name = "boot"
+image = "boot.vfat"
+offset = "16M"
+kind = "efi"
+[[partition]]
+name = "rr_a"
+image = "rr_a.ext4"
+kind = "rootfs"
+[[partition]]
+name = "rr_b"
+image = "rr_b.ext4"
+kind = "rootfs"
+[[partition]]
+name = "rr_factory"
+image = "rr_factory.ext4"
+kind = "factory"
+[[partition]]
+name = "rr_staging"
+image = "rr_staging.ext4"
+kind = "staging"
+[[partition]]
+name = "data"
+image = "data.ext4"
+kind = "data"
+
+[[artifact]]
+name = "rock3-zero3.img"
+kind = "merged"
+role = "full-disk"
+[[artifact]]
+name = "idbloader.img"
+kind = "raw"
+role = "uboot-idbloader"
+[[artifact]]
+name = "u-boot.itb"
+kind = "raw"
+role = "uboot-itb"
