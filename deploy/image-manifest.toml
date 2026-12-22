@@ -92,7 +92,7 @@ chip = "host"
 modes = ["full", "app-only"]
 backup = "package-rollback"
 verify_boot = "health"
-status = "adapter-pending"
+status = "host-tested"
 
 [toolchain]
 required = ["esptool", "rkdeveloptool", "lsblk"]
