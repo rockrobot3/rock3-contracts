@@ -11,11 +11,11 @@ replacement = "rr3-flash plan/flash --target esp32-classic|esp32-s3"
 status = "wrapper-pending"
 capabilities = [
   { name = "build-firmware", maps_to = "image-esp32.sh + rr3-flash verify", state = "mapped" },
-  { name = "flash-full", maps_to = "rr3-flash flash --mode full", state = "adapter-pending" },
-  { name = "flash-app-only", maps_to = "rr3-flash flash --mode app-only", state = "adapter-pending" },
-  { name = "preserve-nvs", maps_to = "rr3-flash flash --mode preserve-nvs", state = "adapter-pending" },
-  { name = "erase", maps_to = "rr3-flash flash --mode erase", state = "adapter-pending" },
-  { name = "port-baud", maps_to = "rr3-flash flash --port <dev>", state = "adapter-pending" },
+  { name = "flash-full", maps_to = "rr3-flash flash --mode full", state = "mapped" },
+  { name = "flash-app-only", maps_to = "rr3-flash flash --mode app-only", state = "mapped" },
+  { name = "preserve-nvs", maps_to = "rr3-flash flash --mode preserve-nvs", state = "mapped" },
+  { name = "erase", maps_to = "rr3-flash flash --mode erase", state = "mapped" },
+  { name = "port-baud", maps_to = "rr3-flash flash --port <dev>", state = "mapped" },
   { name = "check-only", maps_to = "rr3-flash flash --check-only", state = "mapped" },
 ]
 

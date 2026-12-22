@@ -38,7 +38,7 @@ chip = "esp32"
 modes = ["full", "preserve-nvs", "app-only", "erase"]
 backup = "full-readback"
 verify_boot = "serial"
-status = "adapter-pending"
+status = "host-tested"
 
 [[target]]
 id = "esp32-s3"
@@ -47,7 +47,7 @@ chip = "esp32s3"
 modes = ["full", "preserve-nvs", "app-only", "erase"]
 backup = "full-readback"
 verify_boot = "serial"
-status = "adapter-pending"
+status = "host-tested"
 
 [[target]]
 id = "rk3566"
