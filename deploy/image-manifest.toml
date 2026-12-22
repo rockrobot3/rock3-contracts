@@ -56,7 +56,7 @@ chip = "rk3566"
 modes = ["full", "erase"]
 backup = "optional-readback"
 verify_boot = "serial-ssh"
-status = "adapter-pending"
+status = "host-tested"
 
 [[target]]
 id = "pi4b"
