@@ -1,0 +1,11 @@
+{
+  "name": "quota",
+  "steps": [
+    {"at_ms": 0, "kind": "event", "value": "wake"},
+    {"at_ms": 0, "kind": "event", "value": "segment_start"},
+    {"at_ms": 0, "kind": "event", "value": "segment_done"},
+    {"at_ms": 0, "kind": "event", "value": "asr_done"},
+    {"at_ms": 10, "kind": "fail", "code": "quota"}
+  ],
+  "expect": {"state": "Failed", "error": "quota", "cancel": null, "attempts": 0, "elapsed_ms": 10}
+}

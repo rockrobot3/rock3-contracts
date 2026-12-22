@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RockRobot3 dialog turn record (S38-4)",
+  "description": "轮次记录 schema：字段与 capability/chain-contract.toml [record].fields 同源；面板“对话与链路”与 rr3-ctl 输出共用。",
+  "x-schema-version": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "turn_id", "trace_id", "state", "stages", "played_ms",
+    "action_effects", "outcome", "version"
+  ],
+  "properties": {
+    "turn_id": {"type": "string", "minLength": 1},
+    "trace_id": {"type": "string", "minLength": 1},
+    "state": {
+      "type": "string",
+      "enum": [
+        "Idle", "Listening", "Segmenting", "Recognizing", "Thinking",
+        "Speaking", "Playing", "Acting", "VerifyingEffect",
+        "Done", "Failed", "Cancelled"
+      ]
+    },
+    "stages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "ms", "attempts", "outcome"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": ["wake", "capture", "asr", "intent", "tts", "play", "act", "complete"]
+          },
+          "ms": {"type": "integer", "minimum": 0},
+          "attempts": {"type": "integer", "minimum": 0, "maximum": 3},
+          "outcome": {"type": "string", "enum": ["ok", "failed", "cancelled", "skipped"]},
+          "error_code": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "played_ms": {"type": "integer", "minimum": 0},
+    "action_effects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["action", "ok", "readback"],
+        "properties": {
+          "action": {"type": "string", "minLength": 1},
+          "ok": {"type": "boolean"},
+          "readback": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "outcome": {
+      "type": "string",
+      "enum": ["done", "failed", "cancelled"],
+      "description": "终态摘要；error_code/cancel_reason 与 chain-contract 错误码/取消原因同词"
+    },
+    "error_code": {
+      "type": ["string", "null"],
+      "enum": [
+        "network_timeout", "server_5xx", "rate_limited", "asr_timeout",
+        "tts_timeout", "llm_timeout", "asr_bad", "parse_error", "quota",
+        "tts_unsupported", "no_speech", "too_long", "noise",
+        "segment_overflow", "playback_fail", "actuator_rejected",
+        "act_timeout", "low_battery", "deadline", null
+      ]
+    },
+    "cancel_reason": {"type": ["string", "null"], "enum": ["user", "deadline", "shutdown", null]},
+    "version": {"type": "string", "minLength": 1}
+  }
+}

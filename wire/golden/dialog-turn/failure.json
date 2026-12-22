@@ -1,0 +1,10 @@
+{
+  "name": "failure",
+  "steps": [
+    {"at_ms": 0, "kind": "event", "value": "wake"},
+    {"at_ms": 0, "kind": "event", "value": "segment_start"},
+    {"at_ms": 0, "kind": "event", "value": "segment_done"},
+    {"at_ms": 100, "kind": "fail", "code": "asr_bad"}
+  ],
+  "expect": {"state": "Failed", "error": "asr_bad", "cancel": null, "attempts": 0, "elapsed_ms": 100}
+}

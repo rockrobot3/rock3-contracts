@@ -28,6 +28,15 @@ all = [
 ]
 terminal = ["Done", "Failed", "Cancelled"]
 
+[events]
+all = [
+  "wake", "segment_start", "segment_done", "asr_done", "intent_done",
+  "tts_done", "play_done", "act_done", "verify_ok", "cancel",
+]
+
+[cancel]
+reasons = ["user", "deadline", "shutdown"]
+
 [[transitions]]
 from = "Idle"
 event = "wake"
@@ -86,8 +95,9 @@ stage = "complete"
 name = "wake"
 owner = "sense"
 timeout_ms = 2000
-max_attempts = 0
+max_attempts = 1
 retryable = false
+timeout_code = "deadline"
 cancel = "discard_segment"
 error_codes = ["no_speech", "too_long", "noise"]
 metrics = ["onset_ms", "overrun"]
@@ -96,8 +106,9 @@ metrics = ["onset_ms", "overrun"]
 name = "capture"
 owner = "audio"
 timeout_ms = 6000
-max_attempts = 0
+max_attempts = 1
 retryable = false
+timeout_code = "deadline"
 cancel = "release_buffer"
 error_codes = ["segment_overflow"]
 metrics = ["seg_ms", "drop"]
@@ -108,6 +119,7 @@ owner = "cloud"
 timeout_ms = 8000
 max_attempts = 2
 retryable = true
+timeout_code = "asr_timeout"
 cancel = "abort_request"
 error_codes = ["asr_timeout", "asr_bad", "network_timeout", "server_5xx", "rate_limited"]
 metrics = ["asr_ms", "attempts"]
@@ -118,6 +130,7 @@ owner = "brain"
 timeout_ms = 8000
 max_attempts = 2
 retryable = true
+timeout_code = "llm_timeout"
 cancel = "abort_stream"
 error_codes = ["llm_timeout", "quota", "parse_error"]
 metrics = ["first_token_ms", "llm_ms"]
@@ -128,6 +141,7 @@ owner = "cloud"
 timeout_ms = 8000
 max_attempts = 2
 retryable = true
+timeout_code = "tts_timeout"
 cancel = "stop_playback"
 error_codes = ["tts_timeout", "tts_unsupported"]
 metrics = ["first_frame_ms", "tts_ms"]
@@ -136,8 +150,9 @@ metrics = ["first_frame_ms", "tts_ms"]
 name = "play"
 owner = "audio"
 timeout_ms = 30000
-max_attempts = 0
+max_attempts = 1
 retryable = false
+timeout_code = "deadline"
 cancel = "mute_stop"
 error_codes = ["playback_fail"]
 metrics = ["played_ms", "underrun"]
@@ -146,8 +161,9 @@ metrics = ["played_ms", "underrun"]
 name = "act"
 owner = "act"
 timeout_ms = 5000
-max_attempts = 0
+max_attempts = 1
 retryable = false
+timeout_code = "act_timeout"
 cancel = "emergency_stop"
 error_codes = ["actuator_rejected", "act_timeout", "low_battery"]
 metrics = ["action_ms", "readback"]
@@ -156,8 +172,9 @@ metrics = ["action_ms", "readback"]
 name = "complete"
 owner = "dialog"
 timeout_ms = 15000
-max_attempts = 0
+max_attempts = 1
 retryable = false
+timeout_code = "deadline"
 cancel = "propagate"
 error_codes = ["deadline"]
 metrics = ["turn_ms", "outcome"]

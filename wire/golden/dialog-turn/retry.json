@@ -1,0 +1,11 @@
+{
+  "name": "retry",
+  "steps": [
+    {"at_ms": 0, "kind": "event", "value": "wake"},
+    {"at_ms": 0, "kind": "event", "value": "segment_start"},
+    {"at_ms": 0, "kind": "event", "value": "segment_done"},
+    {"at_ms": 100, "kind": "fail", "code": "network_timeout"},
+    {"at_ms": 200, "kind": "fail", "code": "network_timeout"}
+  ],
+  "expect": {"state": "Failed", "error": "network_timeout", "cancel": null, "attempts": 1, "elapsed_ms": 200}
+}

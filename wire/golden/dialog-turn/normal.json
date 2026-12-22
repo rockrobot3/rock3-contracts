@@ -1,0 +1,15 @@
+{
+  "name": "normal",
+  "steps": [
+    {"at_ms": 10, "kind": "event", "value": "wake"},
+    {"at_ms": 20, "kind": "event", "value": "segment_start"},
+    {"at_ms": 30, "kind": "event", "value": "segment_done"},
+    {"at_ms": 40, "kind": "event", "value": "asr_done"},
+    {"at_ms": 50, "kind": "event", "value": "intent_done"},
+    {"at_ms": 60, "kind": "event", "value": "tts_done"},
+    {"at_ms": 70, "kind": "event", "value": "play_done"},
+    {"at_ms": 80, "kind": "event", "value": "act_done"},
+    {"at_ms": 90, "kind": "event", "value": "verify_ok"}
+  ],
+  "expect": {"state": "Done", "error": null, "cancel": null, "attempts": 0, "elapsed_ms": 90}
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RockRobot3 dialog turn stage event (S38-4)",
+  "description": "阶段事件 schema：与 capability/chain-contract.toml 的状态/阶段/事件/错误码同源；日志/面板/CLI 同一词表。",
+  "x-schema-version": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["turn_id", "trace_id", "at_ms", "stage", "event", "attempts", "version"],
+  "properties": {
+    "turn_id": {"type": "string", "minLength": 1},
+    "trace_id": {"type": "string", "minLength": 1},
+    "at_ms": {"type": "integer", "minimum": 0},
+    "stage": {
+      "type": "string",
+      "enum": ["wake", "capture", "asr", "intent", "tts", "play", "act", "complete"]
+    },
+    "event": {
+      "type": "string",
+      "enum": [
+        "wake", "segment_start", "segment_done", "asr_done", "intent_done",
+        "tts_done", "play_done", "act_done", "verify_ok", "cancel",
+        "fail", "timeout", "retry"
+      ]
+    },
+    "attempts": {"type": "integer", "minimum": 0, "maximum": 3},
+    "error_code": {
+      "type": ["string", "null"],
+      "enum": [
+        "network_timeout", "server_5xx", "rate_limited", "asr_timeout",
+        "tts_timeout", "llm_timeout", "asr_bad", "parse_error", "quota",
+        "tts_unsupported", "no_speech", "too_long", "noise",
+        "segment_overflow", "playback_fail", "actuator_rejected",
+        "act_timeout", "low_battery", "deadline", null
+      ]
+    },
+    "cancel_reason": {"type": ["string", "null"], "enum": ["user", "deadline", "shutdown", null]},
+    "version": {"type": "string", "minLength": 1}
+  }
+}
