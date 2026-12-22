@@ -7,6 +7,7 @@ post_image = "rock3-base/os/buildroot/board/radxa-zero3/post-image.sh"
 flash_doc = "rock3-base/os/buildroot/board/radxa-zero3/flash-maskrom.md"
 merged_image = "rock3-zero3.img"
 gpt = true
+dtb = ["rk3566-radxa-zero-3w.dtb", "rk3566-radxa-zero-3e.dtb"]
 
 [[partition]]
 name = "uboot-idbloader"
