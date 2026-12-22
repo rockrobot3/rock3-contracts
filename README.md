@@ -10,7 +10,7 @@ Rust 基座（`rock3-base/runtime/protocols/rr-ipc`）与 `rr3-brain`（Rust 模
 |---|---|
 | `wire/` | `envelope.schema.json`（128B 头逐字节偏移 + payload 类型/flags/错误码枚举）与 `golden/`（同机字节基准） |
 | `messaging/` | `topics.toml`（主题所有权注册表）与 `events/*.schema.json`（各模块事件负载） |
-| `capability/` | `slots.toml` / `roles.toml` / `devices.toml` / `face-expressions.toml` 四张能力词表 + `panel-coverage.toml`（面板覆盖申报词表，门 ⑩ 消费） |
+| `capability/` | `slots.toml` / `roles.toml` / `devices.toml` / `face-expressions.toml` 四张能力词表 + `panel-coverage.toml`（面板覆盖申报词表，门 ⑩ 消费）+ `panel-catalog.toml`（面板能力清单，门 ⑬h 消费） |
 | `platform/` | **只放 schema**：段序、封闭值域、缺失语义；具体平台取值住 `rock3-hardware/soc/<chip>.toml` |
 | `compat/` | 跨线格式代次的对拍向量；同代基准仍在 `wire/golden/` |
 
@@ -32,6 +32,7 @@ Rust 基座（`rock3-base/runtime/protocols/rr-ipc`）与 `rr3-brain`（Rust 模
 | `rock3-hardware/soc/<chip>.toml`（schema 见 [`platform/README.md`](platform/README.md)） | 平台事实登记表（增补轮六 §4.6 新立，基-22），每平台一份**五段（顺序固定，空集必须显式写）**：`[[controller]]` 在册控制器词表（name/kind/channels，kind 封闭七值 pwm/gpio/i2c/spi/vspi/adc/uart）、`[capabilities]` 能力集（adc_pins/input_only_pins/no_open_drain/output_capable_pins，空集必须显式写并带行级注记）、`[[conflict]]` 冲突矩阵（group/pins/controllers/why，无冲突显式写 `conflict = []`）、`[construction]` 具名构造表（键 = `controller:role:instance` 三元串，值 = 平台侧构造路径）、`[controller_wordform]` host 词形派生表（键 = 词形派生物理键，值 = 控制器名前缀；rtos 档空表显式声明）——校验 ③-b/④-b/⑤-a/⑤-b/⑧ 的判据前件。段序固定为 controller → capabilities → （conflict）→ construction → controller_wordform；无冲突时 `conflict = []` 是**顶层键**，TOML 要求它落在任何段头之前，故六份表里它都出现在 `[[controller]]` 之前——位置不同不是形状不同；**不是器件型号**（D10a：装载期不认型号，器件能力住 devices.toml）、不与 profiles `[supplies]` 并表（三份数据三个主人）；rr-registry `src/platform.rs` fail-closed 读表（任一段缺即红，宽容 = F-6 病）。取值（esp32/esp32s3/rk3566/raspberry-pi-4/spacemit-k1/spacemit-k3）已按 ADR-0033 迁往 `rock3-hardware/soc/`，契约仓只留 schema | L2 |
 | `capability/face-expressions.toml` | 表情白名单契约（增补轮六 §4.5 新立，批N1 n1-8）：`expressions` 全集 52 态（7 基态 + char 单字符档 36 态 + 9 情绪/彩蛋态，顺序即帧表序）+ `board_subset` 板侧可渲染 16 态——白名单唯一事实源；宿主投影 = atoms/face `RR3_FACE_EXPRESSIONS`（include_str! 逐名对账），板侧副本 = `topics_gen.rs`（rock3-tools/cli/rr3-codegen 生成，重跑 diff 为空 = 门 f 拟 ⑨-d）；扩态走契约级评审并三处同批 | L2 |
 | `capability/panel-coverage.toml` | 面板覆盖申报词表（批997 自 panel/server.rs 迁入，`schema_version = 1`）：`cover_sets` 五路集合词表（ops/pin/role/domain/axis）+ `apply_modes` 三态（live/reboot/reflash）；消费方是门禁 ⑩（`ci/steps/10.sh` 逐行导出），词表外集合/生效路径 fail-closed 当场红；扩缩走契约级评审 | L2 |
+| `capability/panel-catalog.toml` | 面板能力清单（S36-1，`schema_version = 1`）：host/board 路由能力目录（id/分组/中文名/载体/方法/路径/类别/生效路径）；门禁 ⑬h（`ci/platform/panel-catalog-check.py`）对账两处路由申报逐条等集合且 applies 逐字一致；后续 `/api/catalog` 与前端动态渲染同源消费 | L2 |
 | `capability/chain-contract.toml` | 全链路契约（S38，`schema_version = 1`）：轮次 FSM 状态/迁移、阶段预算、错误码字典、降级矩阵（host/S3/classic/K1-K3）与轮次记录/指标字段；消费方 `rr-dialog-mech` 与面板/CLI 链路视图同源；常量由 `rr3-codegen` 生成到 `rr-dialog-mech/src/generated.rs`（门 ⑨-d 对账） | L2 |
 | `wire/dialog-turn-record.schema.json` / `wire/dialog-turn-event.schema.json` | 轮次记录与阶段事件 schema（S38-4）：字段/状态/阶段/错误码/取消原因与 `chain-contract.toml` 同词；面板“对话与链路”与 CLI 输出共用 | L2 |
 | `wire/golden/dialog-turn/*.json` | 黄金轮次向量（S38-3）：normal/failure/cancel/timeout/retry/quota 六条，`rr-dialog-mech` 单测逐条跑通（同机基准） | L1 |

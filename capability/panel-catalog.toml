@@ -1,0 +1,54 @@
+# RockRobot3 面板能力清单（[SC] 契约层，S36-1）
+# 单一真源：面板/板侧路由的能力目录（id/分组/中文名/载体/方法/路径/类别/生效路径）。
+# 消费方：门禁 ⑬h（ci/platform/panel-catalog-check.py 对账 host RR3_PANEL_ROUTES 与
+# 板侧 RR3_BOARD_ROUTES，逐条等集合且 applies 逐字一致）；后续 S36 后端 /api/catalog
+# 与前端动态渲染同源消费本表。
+# 约束：id 与 (carrier, method, path) 唯一；group ∈ sys|auth|cfg|mod|act|board；
+# carrier ∈ host|board；kind ∈ static|auth|read|write|action；applies 取面板覆盖
+# 词表三态（空串 = 非可配置写口/非写口，与路由申报第四列逐字相等）。
+schema_version = 1
+
+entries = [
+  { id = "host.sys.index", group = "sys", label = "面板首页", carrier = "host", method = "GET", path = "/", kind = "static", applies = "" },
+  { id = "host.auth.login", group = "auth", label = "令牌登录换会话", carrier = "host", method = "POST", path = "/api/auth/login", kind = "auth", applies = "" },
+  { id = "host.auth.status", group = "auth", label = "会话与令牌状态", carrier = "host", method = "GET", path = "/api/auth/status", kind = "auth", applies = "" },
+  { id = "host.auth.logout", group = "auth", label = "注销会话", carrier = "host", method = "POST", path = "/api/auth/logout", kind = "auth", applies = "" },
+  { id = "host.sys.status", group = "sys", label = "运行状态与链路", carrier = "host", method = "GET", path = "/api/status", kind = "read", applies = "" },
+  { id = "host.sys.healthz", group = "sys", label = "进程存活探针", carrier = "host", method = "GET", path = "/api/healthz", kind = "read", applies = "" },
+  { id = "host.sys.version", group = "sys", label = "版本与端点自述", carrier = "host", method = "GET", path = "/api/version", kind = "read", applies = "" },
+  { id = "host.sys.data", group = "sys", label = "运维计数账", carrier = "host", method = "GET", path = "/api/data", kind = "read", applies = "" },
+  { id = "host.sys.logs", group = "sys", label = "日志环尾部", carrier = "host", method = "GET", path = "/api/logs", kind = "read", applies = "" },
+  { id = "host.sys.wiring", group = "sys", label = "装配接线快照", carrier = "host", method = "GET", path = "/api/wiring", kind = "read", applies = "" },
+  { id = "host.act.relay", group = "act", label = "继电器控制", carrier = "host", method = "POST", path = "/api/relay", kind = "action", applies = "" },
+  { id = "host.act.beep", group = "act", label = "喇叭测试音", carrier = "host", method = "POST", path = "/api/beep", kind = "action", applies = "" },
+  { id = "host.act.face", group = "act", label = "表情切换", carrier = "host", method = "POST", path = "/api/face", kind = "action", applies = "" },
+  { id = "host.act.selftest", group = "act", label = "整机自检", carrier = "host", method = "POST", path = "/api/selftest", kind = "action", applies = "" },
+  { id = "host.act.reboot", group = "act", label = "重启主机", carrier = "host", method = "POST", path = "/api/reboot", kind = "action", applies = "" },
+  { id = "host.mod.wifi_scan", group = "mod", label = "WiFi 扫描", carrier = "host", method = "GET", path = "/api/wifi/scan", kind = "read", applies = "" },
+  { id = "host.mod.wifi_connect", group = "mod", label = "WiFi 连接", carrier = "host", method = "POST", path = "/api/wifi/connect", kind = "action", applies = "" },
+  { id = "host.mod.wifi_forget", group = "mod", label = "WiFi 忘记网络", carrier = "host", method = "POST", path = "/api/wifi/forget", kind = "action", applies = "" },
+  { id = "host.mod.keys", group = "mod", label = "模型密钥清单", carrier = "host", method = "GET", path = "/api/model/keys", kind = "read", applies = "" },
+  { id = "host.mod.key_set", group = "mod", label = "设置模型密钥", carrier = "host", method = "POST", path = "/api/model/key", kind = "write", applies = "live" },
+  { id = "host.mod.brain_ops", group = "mod", label = "大脑参数读", carrier = "host", method = "GET", path = "/api/brain/ops", kind = "read", applies = "" },
+  { id = "host.mod.brain_ops_set", group = "mod", label = "大脑参数写", carrier = "host", method = "POST", path = "/api/brain/ops", kind = "write", applies = "live" },
+  { id = "host.mod.brain_models", group = "mod", label = "模型清单", carrier = "host", method = "GET", path = "/api/brain/models", kind = "read", applies = "" },
+  { id = "host.mod.brain_model_set", group = "mod", label = "选择模型", carrier = "host", method = "POST", path = "/api/brain/model", kind = "write", applies = "live" },
+  { id = "host.mod.brain_model_test", group = "mod", label = "模型连通测试", carrier = "host", method = "POST", path = "/api/brain/model/test", kind = "action", applies = "" },
+  { id = "host.mod.act_ops", group = "mod", label = "动作模块参数", carrier = "host", method = "GET", path = "/api/act/ops", kind = "read", applies = "" },
+  { id = "host.mod.connect_ops", group = "mod", label = "连接模块参数", carrier = "host", method = "GET", path = "/api/connect/ops", kind = "read", applies = "" },
+  { id = "host.mod.interact_ops", group = "mod", label = "交互模块参数", carrier = "host", method = "GET", path = "/api/interact/ops", kind = "read", applies = "" },
+  { id = "host.mod.power_ops", group = "mod", label = "电源模块参数", carrier = "host", method = "GET", path = "/api/power/ops", kind = "read", applies = "" },
+  { id = "host.mod.sense_ops", group = "mod", label = "感知模块参数", carrier = "host", method = "GET", path = "/api/sense/ops", kind = "read", applies = "" },
+  { id = "host.cfg.domain", group = "cfg", label = "域参数写入", carrier = "host", method = "POST", path = "/api/profile/domain", kind = "write", applies = "reboot" },
+  { id = "board.sys.index", group = "board", label = "板侧首页", carrier = "board", method = "GET", path = "/", kind = "static", applies = "" },
+  { id = "board.sys.state", group = "board", label = "板侧运行态", carrier = "board", method = "GET", path = "/api/board/state", kind = "read", applies = "" },
+  { id = "board.sys.health", group = "board", label = "板侧健康", carrier = "board", method = "GET", path = "/api/board/health", kind = "read", applies = "" },
+  { id = "board.sys.bindings", group = "board", label = "板侧绑定", carrier = "board", method = "GET", path = "/api/board/bindings", kind = "read", applies = "" },
+  { id = "board.cfg.wifi", group = "board", label = "板侧 WiFi 写入", carrier = "board", method = "POST", path = "/api/board/wifi", kind = "write", applies = "live" },
+  { id = "board.act.reboot", group = "board", label = "板侧重启", carrier = "board", method = "POST", path = "/api/board/reboot", kind = "action", applies = "" },
+  { id = "board.act.oled", group = "board", label = "板侧 OLED 提示", carrier = "board", method = "POST", path = "/api/board/oled", kind = "action", applies = "" },
+  { id = "board.act.play", group = "board", label = "板侧本地播放", carrier = "board", method = "POST", path = "/api/board/play", kind = "action", applies = "" },
+  { id = "board.cfg.cloud", group = "board", label = "板侧云 TTS 配置", carrier = "board", method = "POST", path = "/api/board/cloud", kind = "write", applies = "" },
+  { id = "board.act.say", group = "board", label = "板侧云朗读", carrier = "board", method = "POST", path = "/api/board/say", kind = "action", applies = "" },
+  { id = "board.act.dialog", group = "board", label = "板侧对话轮触发", carrier = "board", method = "POST", path = "/api/board/dialog", kind = "action", applies = "" },
+]
