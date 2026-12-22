@@ -51,11 +51,11 @@ path = "rock3-tools/deploy/boot-verify.sh"
 replacement = "rr3-flash verify-boot --target <id> --port <dev> --report <file>"
 status = "wrapper-pending"
 capabilities = [
-  { name = "boot-markers", maps_to = "image-manifest verify.boot_markers", state = "adapter-pending" },
-  { name = "negative-markers", maps_to = "image-manifest verify.negative_markers", state = "adapter-pending" },
-  { name = "timeout", maps_to = "rr3-flash verify-boot --timeout", state = "adapter-pending" },
-  { name = "report", maps_to = "rr3-flash verify-boot --report", state = "adapter-pending" },
-  { name = "port", maps_to = "rr3-flash verify-boot --port", state = "adapter-pending" },
+  { name = "boot-markers", maps_to = "image-manifest verify.boot_markers", state = "mapped" },
+  { name = "negative-markers", maps_to = "image-manifest verify.negative_markers", state = "mapped" },
+  { name = "timeout", maps_to = "rr3-flash verify-boot --timeout", state = "mapped" },
+  { name = "report", maps_to = "rr3-flash verify-boot --report", state = "mapped" },
+  { name = "port", maps_to = "rr3-flash verify-boot --port", state = "mapped" },
 ]
 
 [[legacy]]
