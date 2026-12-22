@@ -28,11 +28,11 @@ path = "rock3-tools/deploy/flash-artifact.sh"
 replacement = "rr3-flash plan/flash --target esp32-classic|esp32-s3 --mode app-only|full"
 status = "wrapper-pending"
 capabilities = [
-  { name = "elf-input", maps_to = "image-manifest artifact kind=app/flash-bin", state = "adapter-pending" },
+  { name = "elf-input", maps_to = "image-manifest artifact kind=flash-bin", state = "mapped" },
   { name = "bootloader-input", maps_to = "image-manifest artifact kind=bootloader", state = "mapped" },
   { name = "partition-spool-check", maps_to = "image-manifest 预检 + rr3-flash 分区表校验", state = "mapped" },
-  { name = "monitor", maps_to = "rr3-flash verify-boot（串口采集）", state = "adapter-pending" },
-  { name = "verify", maps_to = "rr3-flash verify-boot", state = "adapter-pending" },
+  { name = "monitor", maps_to = "rr3-flash verify-boot（串口采集）", state = "mapped" },
+  { name = "verify", maps_to = "rr3-flash verify-boot", state = "mapped" },
   { name = "check-only", maps_to = "rr3-flash flash --check-only", state = "mapped" },
 ]
 
@@ -42,8 +42,8 @@ path = "rock3-tools/deploy/image-esp32.sh"
 replacement = "rr3-flash verify + plan --mode full"
 status = "mapped"
 capabilities = [
-  { name = "merge-image", maps_to = "发布流水线产物 + image-manifest", state = "adapter-pending" },
-  { name = "bootloader-merge", maps_to = "image-manifest artifact kind=bootloader", state = "adapter-pending" },
+  { name = "merge-image", maps_to = "发布流水线 merged 制品 + image-manifest", state = "mapped" },
+  { name = "bootloader-merge", maps_to = "image-manifest artifact kind=bootloader", state = "mapped" },
   { name = "partition-validation", maps_to = "image-manifest 必需字段/制品校验", state = "mapped" },
   { name = "sha256-manifest", maps_to = "image-manifest 签名范围 + rr3-flash verify", state = "mapped" },
 ]
