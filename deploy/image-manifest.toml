@@ -65,7 +65,7 @@ chip = "bcm2711"
 modes = ["full", "preserve-nvs"]
 backup = "full-readback"
 verify_boot = "serial-ssh"
-status = "adapter-pending"
+status = "host-tested"
 
 [[target]]
 id = "k1"
