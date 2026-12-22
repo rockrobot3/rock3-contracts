@@ -1,0 +1,319 @@
+# SPDX-License-Identifier: Apache-2.0
+# RockRobot3 全链路契约（chain-contract，schema v1，S38）
+# 单一真源：轮次 FSM、阶段预算、取消/重试/错误分类、降级矩阵与记录/指标字段。
+# 消费者：rr-dialog-mech（host/ESP 共享机制核）、面板/CLI 链路视图、文档 §0.15.3。
+
+schema_version = 1
+contract = "chain-contract"
+version = "0.0.8"
+
+[limits]
+turn_deadline_ms = 15000
+segment_max_ms = 6000
+asr_timeout_ms = 8000
+asr_max_attempts = 2
+llm_timeout_ms = 8000
+llm_max_attempts = 1
+tts_timeout_ms = 8000
+tts_max_attempts = 1
+play_prebuffer_ms = 300
+retry_backoff_ms = 200
+cancel_budget_ms = 200
+
+[states]
+all = [
+  "Idle", "Listening", "Segmenting", "Recognizing", "Thinking",
+  "Speaking", "Playing", "Acting", "VerifyingEffect",
+  "Done", "Failed", "Cancelled",
+]
+terminal = ["Done", "Failed", "Cancelled"]
+
+[[transitions]]
+from = "Idle"
+event = "wake"
+to = "Listening"
+stage = "wake"
+
+[[transitions]]
+from = "Listening"
+event = "segment_start"
+to = "Segmenting"
+stage = "capture"
+
+[[transitions]]
+from = "Segmenting"
+event = "segment_done"
+to = "Recognizing"
+stage = "asr"
+
+[[transitions]]
+from = "Recognizing"
+event = "asr_done"
+to = "Thinking"
+stage = "intent"
+
+[[transitions]]
+from = "Thinking"
+event = "intent_done"
+to = "Speaking"
+stage = "tts"
+
+[[transitions]]
+from = "Speaking"
+event = "tts_done"
+to = "Playing"
+stage = "play"
+
+[[transitions]]
+from = "Playing"
+event = "play_done"
+to = "Acting"
+stage = "act"
+
+[[transitions]]
+from = "Acting"
+event = "act_done"
+to = "VerifyingEffect"
+stage = "complete"
+
+[[transitions]]
+from = "VerifyingEffect"
+event = "verify_ok"
+to = "Done"
+stage = "complete"
+
+[[stages]]
+name = "wake"
+owner = "sense"
+timeout_ms = 2000
+max_attempts = 0
+retryable = false
+cancel = "discard_segment"
+error_codes = ["no_speech", "too_long", "noise"]
+metrics = ["onset_ms", "overrun"]
+
+[[stages]]
+name = "capture"
+owner = "audio"
+timeout_ms = 6000
+max_attempts = 0
+retryable = false
+cancel = "release_buffer"
+error_codes = ["segment_overflow"]
+metrics = ["seg_ms", "drop"]
+
+[[stages]]
+name = "asr"
+owner = "cloud"
+timeout_ms = 8000
+max_attempts = 2
+retryable = true
+cancel = "abort_request"
+error_codes = ["asr_timeout", "asr_bad", "network_timeout", "server_5xx", "rate_limited"]
+metrics = ["asr_ms", "attempts"]
+
+[[stages]]
+name = "intent"
+owner = "brain"
+timeout_ms = 8000
+max_attempts = 2
+retryable = true
+cancel = "abort_stream"
+error_codes = ["llm_timeout", "quota", "parse_error"]
+metrics = ["first_token_ms", "llm_ms"]
+
+[[stages]]
+name = "tts"
+owner = "cloud"
+timeout_ms = 8000
+max_attempts = 2
+retryable = true
+cancel = "stop_playback"
+error_codes = ["tts_timeout", "tts_unsupported"]
+metrics = ["first_frame_ms", "tts_ms"]
+
+[[stages]]
+name = "play"
+owner = "audio"
+timeout_ms = 30000
+max_attempts = 0
+retryable = false
+cancel = "mute_stop"
+error_codes = ["playback_fail"]
+metrics = ["played_ms", "underrun"]
+
+[[stages]]
+name = "act"
+owner = "act"
+timeout_ms = 5000
+max_attempts = 0
+retryable = false
+cancel = "emergency_stop"
+error_codes = ["actuator_rejected", "act_timeout", "low_battery"]
+metrics = ["action_ms", "readback"]
+
+[[stages]]
+name = "complete"
+owner = "dialog"
+timeout_ms = 15000
+max_attempts = 0
+retryable = false
+cancel = "propagate"
+error_codes = ["deadline"]
+metrics = ["turn_ms", "outcome"]
+
+[[errors]]
+code = "network_timeout"
+class = "transport"
+retryable = true
+
+[[errors]]
+code = "server_5xx"
+class = "transport"
+retryable = true
+
+[[errors]]
+code = "rate_limited"
+class = "transport"
+retryable = true
+
+[[errors]]
+code = "asr_timeout"
+class = "stage"
+retryable = true
+
+[[errors]]
+code = "tts_timeout"
+class = "stage"
+retryable = true
+
+[[errors]]
+code = "llm_timeout"
+class = "stage"
+retryable = true
+
+[[errors]]
+code = "asr_bad"
+class = "parse"
+retryable = false
+
+[[errors]]
+code = "parse_error"
+class = "parse"
+retryable = false
+
+[[errors]]
+code = "quota"
+class = "auth"
+retryable = false
+
+[[errors]]
+code = "tts_unsupported"
+class = "capability"
+retryable = false
+
+[[errors]]
+code = "no_speech"
+class = "input"
+retryable = false
+
+[[errors]]
+code = "too_long"
+class = "input"
+retryable = false
+
+[[errors]]
+code = "noise"
+class = "input"
+retryable = false
+
+[[errors]]
+code = "segment_overflow"
+class = "input"
+retryable = false
+
+[[errors]]
+code = "playback_fail"
+class = "actuator"
+retryable = false
+
+[[errors]]
+code = "actuator_rejected"
+class = "actuator"
+retryable = false
+
+[[errors]]
+code = "act_timeout"
+class = "actuator"
+retryable = false
+
+[[errors]]
+code = "low_battery"
+class = "power"
+retryable = false
+
+[[errors]]
+code = "deadline"
+class = "turn"
+retryable = false
+
+[[degrade]]
+capability = "wake_vad_capture"
+host = "full"
+esp32s3 = "full"
+esp32_classic = "safe_basic"
+k1_k3 = "pending_hardware"
+
+[[degrade]]
+capability = "asr_llm_tts"
+host = "full"
+esp32s3 = "full"
+esp32_classic = "no_go"
+k1_k3 = "pending_hardware"
+
+[[degrade]]
+capability = "playback"
+host = "full_local_fallback"
+esp32s3 = "full"
+esp32_classic = "local_tone"
+k1_k3 = "pending_hardware"
+
+[[degrade]]
+capability = "action"
+host = "full"
+esp32s3 = "full_by_capability"
+esp32_classic = "safe_set"
+k1_k3 = "pending_hardware"
+
+[[degrade]]
+capability = "config_panel"
+host = "full"
+esp32s3 = "board_subset"
+esp32_classic = "board_subset"
+k1_k3 = "pending_hardware"
+
+[[degrade]]
+capability = "upgrade_recovery"
+host = "ab_ota"
+esp32s3 = "manifest_reflash"
+esp32_classic = "reflash"
+k1_k3 = "pending_hardware"
+
+[[degrade]]
+capability = "storage"
+host = "local_disk_log"
+esp32s3 = "bounded_spool"
+esp32_classic = "small_memory"
+k1_k3 = "pending_hardware"
+
+[record]
+fields = [
+  "turn_id", "trace_id", "state", "stages", "played_ms",
+  "action_effects", "outcome", "version",
+]
+
+[metrics]
+fields = [
+  "stage_ms", "fail_class_count", "retry_count", "drop_count",
+  "timeout_count", "cancel_count", "net_state", "power_state",
+]
