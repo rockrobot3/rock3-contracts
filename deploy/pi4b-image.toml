@@ -1,0 +1,40 @@
+schema_version = 1
+schema = "pi4b-image"
+target = "pi4b"
+board_doc = "rock3-base/os/distro/boards/raspberry-pi-64.md"
+pack_script = "rock3-tools/deploy/pack-arm64.sh"
+profile = "pi4b-solo"
+base_image = "raspberry-pi-os-lite-bookworm-64"
+base_digest_required = true
+provision_file = "/boot/firmware/rr3-provision.toml"
+
+[[artifact]]
+name = "rockrobot3-pi4b.img.xz"
+kind = "merged"
+role = "full-disk"
+
+[[artifact]]
+name = "image-manifest-pi4b.toml"
+kind = "manifest"
+role = "signed-manifest"
+
+[[provision]]
+field = "schema_version"
+kind = "string"
+required = true
+[[provision]]
+field = "sku"
+kind = "string"
+required = true
+[[provision]]
+field = "sn"
+kind = "string"
+required = true
+[[provision]]
+field = "channel"
+kind = "string"
+required = true
+[[provision]]
+field = "profile"
+kind = "string"
+required = true
