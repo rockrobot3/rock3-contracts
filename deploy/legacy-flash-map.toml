@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: Apache-2.0
+# 旧烧录脚本 → rr3-flash 能力映射（S42-5）：逐脚本登记能力，禁止两套行为并行。
+# state: mapped = 已有新入口对应；adapter-pending = 目标适配器由 S43-S46 落地；
+#        wrapper-pending = 旧入口薄包装/退役在 S49 对表确认。
+schema_version = 1
+
+[[legacy]]
+script = "flash-esp32.sh"
+path = "rock3-tools/deploy/flash-esp32.sh"
+replacement = "rr3-flash plan/flash --target esp32-classic|esp32-s3"
+status = "wrapper-pending"
+capabilities = [
+  { name = "build-firmware", maps_to = "image-esp32.sh + rr3-flash verify", state = "mapped" },
+  { name = "flash-full", maps_to = "rr3-flash flash --mode full", state = "adapter-pending" },
+  { name = "flash-app-only", maps_to = "rr3-flash flash --mode app-only", state = "adapter-pending" },
+  { name = "preserve-nvs", maps_to = "rr3-flash flash --mode preserve-nvs", state = "adapter-pending" },
+  { name = "erase", maps_to = "rr3-flash flash --mode erase", state = "adapter-pending" },
+  { name = "port-baud", maps_to = "rr3-flash flash --port <dev>", state = "adapter-pending" },
+  { name = "check-only", maps_to = "rr3-flash flash --check-only", state = "mapped" },
+]
+
+[[legacy]]
+script = "flash-artifact.sh"
+path = "rock3-tools/deploy/flash-artifact.sh"
+replacement = "rr3-flash plan/flash --target esp32-classic|esp32-s3 --mode app-only|full"
+status = "wrapper-pending"
+capabilities = [
+  { name = "elf-input", maps_to = "image-manifest artifact kind=app/flash-bin", state = "adapter-pending" },
+  { name = "bootloader-input", maps_to = "image-manifest artifact kind=bootloader", state = "adapter-pending" },
+  { name = "partition-spool-check", maps_to = "image-manifest 预检 + 分区表校验", state = "adapter-pending" },
+  { name = "monitor", maps_to = "rr3-flash verify-boot（串口采集）", state = "adapter-pending" },
+  { name = "verify", maps_to = "rr3-flash verify-boot", state = "adapter-pending" },
+  { name = "check-only", maps_to = "rr3-flash flash --check-only", state = "mapped" },
+]
+
+[[legacy]]
+script = "image-esp32.sh"
+path = "rock3-tools/deploy/image-esp32.sh"
+replacement = "rr3-flash verify + plan --mode full"
+status = "mapped"
+capabilities = [
+  { name = "merge-image", maps_to = "发布流水线产物 + image-manifest", state = "adapter-pending" },
+  { name = "bootloader-merge", maps_to = "image-manifest artifact kind=bootloader", state = "adapter-pending" },
+  { name = "partition-validation", maps_to = "image-manifest 必需字段/制品校验", state = "mapped" },
+  { name = "sha256-manifest", maps_to = "image-manifest 签名范围 + rr3-flash verify", state = "mapped" },
+]
+
+[[legacy]]
+script = "boot-verify.sh"
+path = "rock3-tools/deploy/boot-verify.sh"
+replacement = "rr3-flash verify-boot --target <id> --port <dev> --report <file>"
+status = "wrapper-pending"
+capabilities = [
+  { name = "boot-markers", maps_to = "image-manifest verify.boot_markers", state = "adapter-pending" },
+  { name = "negative-markers", maps_to = "image-manifest verify.negative_markers", state = "adapter-pending" },
+  { name = "timeout", maps_to = "rr3-flash verify-boot --timeout", state = "adapter-pending" },
+  { name = "report", maps_to = "rr3-flash verify-boot --report", state = "adapter-pending" },
+  { name = "port", maps_to = "rr3-flash verify-boot --port", state = "adapter-pending" },
+]
+
+[[legacy]]
+script = "fw-set.sh"
+path = "rock3-tools/deploy/fw-set.sh"
+replacement = "release pipeline -> image-manifest.toml + 签名"
+status = "mapped"
+capabilities = [
+  { name = "seven-piece-set", maps_to = "发布流水线统一清单 artifacts", state = "adapter-pending" },
+  { name = "sha256-manifest", maps_to = "image-manifest 制品 sha256", state = "mapped" },
+  { name = "partition-spool-check", maps_to = "image-manifest 预检/清单生成校验", state = "mapped" },
+  { name = "bootloader-magic", maps_to = "发布流水线 bootloader 校验", state = "mapped" },
+]
