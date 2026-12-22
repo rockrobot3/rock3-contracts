@@ -16,6 +16,7 @@ entries = [
   { id = "host.sys.status", group = "sys", label = "运行状态与链路", carrier = "host", method = "GET", path = "/api/status", kind = "read", applies = "" },
   { id = "host.sys.healthz", group = "sys", label = "进程存活探针", carrier = "host", method = "GET", path = "/api/healthz", kind = "read", applies = "" },
   { id = "host.sys.version", group = "sys", label = "版本与端点自述", carrier = "host", method = "GET", path = "/api/version", kind = "read", applies = "" },
+  { id = "host.sys.catalog", group = "sys", label = "面板能力清单", carrier = "host", method = "GET", path = "/api/catalog", kind = "read", applies = "" },
   { id = "host.sys.data", group = "sys", label = "运维计数账", carrier = "host", method = "GET", path = "/api/data", kind = "read", applies = "" },
   { id = "host.sys.logs", group = "sys", label = "日志环尾部", carrier = "host", method = "GET", path = "/api/logs", kind = "read", applies = "" },
   { id = "host.sys.wiring", group = "sys", label = "装配接线快照", carrier = "host", method = "GET", path = "/api/wiring", kind = "read", applies = "" },
