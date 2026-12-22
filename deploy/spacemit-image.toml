@@ -1,0 +1,30 @@
+schema_version = 1
+schema = "spacemit-image"
+targets = ["k1", "k3"]
+board_doc = "rock3-base/os/distro/boards/spacemit-k1-k3.md"
+riscv_build = "rock3-tools/deploy/build-riscv-image.sh"
+sdk_note = "spacemit-buildroot manifest k3-br-v1.0.y（K3 V1.0.2）"
+
+[[artifact]]
+target = "k1"
+name = "rockrobot3-k1.img.xz"
+kind = "merged"
+role = "full-disk"
+
+[[artifact]]
+target = "k3"
+name = "rockrobot3-k3.img.xz"
+kind = "merged"
+role = "full-disk"
+
+[[artifact]]
+target = "k1"
+name = "image-manifest-k1.toml"
+kind = "manifest"
+role = "signed-manifest"
+
+[[artifact]]
+target = "k3"
+name = "image-manifest-k3.toml"
+kind = "manifest"
+role = "signed-manifest"
