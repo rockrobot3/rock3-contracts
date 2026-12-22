@@ -17,6 +17,8 @@ capabilities = [
   { name = "erase", maps_to = "rr3-flash flash --mode erase", state = "mapped" },
   { name = "port-baud", maps_to = "rr3-flash flash --port <dev>", state = "mapped" },
   { name = "check-only", maps_to = "rr3-flash flash --check-only", state = "mapped" },
+  { name = "backup-full", maps_to = "rr3-flash backup --size <bytes> --out <file>", state = "mapped" },
+  { name = "recover-full", maps_to = "rr3-flash recover --from <file> --yes", state = "mapped" },
 ]
 
 [[legacy]]
