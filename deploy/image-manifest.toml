@@ -74,7 +74,7 @@ chip = "spacemit-k1"
 modes = ["full"]
 backup = "optional-readback"
 verify_boot = "serial"
-status = "pending-hardware"
+status = "host-tested"
 
 [[target]]
 id = "k3"
@@ -83,7 +83,7 @@ chip = "spacemit-k3"
 modes = ["full"]
 backup = "optional-readback"
 verify_boot = "serial"
-status = "pending-hardware"
+status = "host-tested"
 
 [[target]]
 id = "host-distro"
