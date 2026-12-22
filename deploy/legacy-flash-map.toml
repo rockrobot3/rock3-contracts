@@ -19,6 +19,7 @@ capabilities = [
   { name = "check-only", maps_to = "rr3-flash flash --check-only", state = "mapped" },
   { name = "backup-full", maps_to = "rr3-flash backup --size <bytes> --out <file>", state = "mapped" },
   { name = "recover-full", maps_to = "rr3-flash recover --from <file> --yes", state = "mapped" },
+  { name = "partition-table-check", maps_to = "rr3-flash plan/flash 分区表校验（CSV SHA + 镜像 0x8000 内嵌表逐项）", state = "mapped" },
 ]
 
 [[legacy]]
@@ -28,8 +29,8 @@ replacement = "rr3-flash plan/flash --target esp32-classic|esp32-s3 --mode app-o
 status = "wrapper-pending"
 capabilities = [
   { name = "elf-input", maps_to = "image-manifest artifact kind=app/flash-bin", state = "adapter-pending" },
-  { name = "bootloader-input", maps_to = "image-manifest artifact kind=bootloader", state = "adapter-pending" },
-  { name = "partition-spool-check", maps_to = "image-manifest 预检 + 分区表校验", state = "adapter-pending" },
+  { name = "bootloader-input", maps_to = "image-manifest artifact kind=bootloader", state = "mapped" },
+  { name = "partition-spool-check", maps_to = "image-manifest 预检 + rr3-flash 分区表校验", state = "mapped" },
   { name = "monitor", maps_to = "rr3-flash verify-boot（串口采集）", state = "adapter-pending" },
   { name = "verify", maps_to = "rr3-flash verify-boot", state = "adapter-pending" },
   { name = "check-only", maps_to = "rr3-flash flash --check-only", state = "mapped" },
