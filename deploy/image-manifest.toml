@@ -98,6 +98,13 @@ status = "adapter-pending"
 required = ["esptool", "rkdeveloptool", "lsblk"]
 optional = ["qemu-img", "espflash", "dpkg"]
 
+[block]
+refuse_system_disk = true
+require_removable = true
+require_confirm = true
+chunk_bytes = 1048576
+verify_readback = true
+
 [verify]
 boot_markers = ["RockRobot3 boot", "rr3-runtime ready"]
 negative_markers = ["Kernel panic", "manifest 读取失败", "EXHAUSTED"]
