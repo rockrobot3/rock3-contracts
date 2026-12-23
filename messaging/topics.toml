@@ -347,6 +347,13 @@ stable = "L2"
 note = "模型行连通性测试点名（ADR-0023）：按 name 取行造临时客户端发 max_tokens=1 的 /chat/completions 探测，不写盘不改内存；业务失败（缺 key / 非 2xx / 不可达）用 ok:false + error 表达（不折 RPC 错误），成功回 status/latency_ms/mock"
 
 [[topic]]
+name = "rr3-brain/turn/history"
+kind = "request"
+owner = "rr3-brain"
+stable = "L2"
+note = "轮次有界历史只读点名（S41-1）：最近 64 轮 trace/阶段耗时/失败阶段内存环快照（旧→新，含 capacity/total），重启清空；不存用户/回复原文，落盘面由日志与诊断包承载"
+
+[[topic]]
 name = "rr3-sense/ops/list"
 kind = "request"
 owner = "rr3-sense"

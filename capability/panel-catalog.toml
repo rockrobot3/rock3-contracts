@@ -36,6 +36,7 @@ entries = [
   { id = "host.mod.brain_models", group = "mod", label = "模型清单", carrier = "host", method = "GET", path = "/api/brain/models", kind = "read", applies = "" },
   { id = "host.mod.brain_model_set", group = "mod", label = "选择模型", carrier = "host", method = "POST", path = "/api/brain/model", kind = "write", applies = "live" },
   { id = "host.mod.brain_model_test", group = "mod", label = "模型连通测试", carrier = "host", method = "POST", path = "/api/brain/model/test", kind = "action", applies = "" },
+  { id = "host.mod.brain_turns", group = "mod", label = "轮次历史", carrier = "host", method = "GET", path = "/api/brain/turns", kind = "read", applies = "" },
   { id = "host.mod.act_ops", group = "mod", label = "动作模块参数", carrier = "host", method = "GET", path = "/api/act/ops", kind = "read", applies = "" },
   { id = "host.mod.connect_ops", group = "mod", label = "连接模块参数", carrier = "host", method = "GET", path = "/api/connect/ops", kind = "read", applies = "" },
   { id = "host.mod.interact_ops", group = "mod", label = "交互模块参数", carrier = "host", method = "GET", path = "/api/interact/ops", kind = "read", applies = "" },
